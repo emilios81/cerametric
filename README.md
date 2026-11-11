@@ -2,7 +2,7 @@
 
 **Análisis morfométrico de tiestos cerámicos desde fotografías, en el navegador.**
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.3-2C5F6F)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.4-2C5F6F)](CHANGELOG.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22312909.svg)](https://doi.org/10.5281/zenodo.22312909)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-5BBFB0)](LICENSE)
 [![Sin instalación](https://img.shields.io/badge/sin%20instalaci%C3%B3n-100%25%20navegador-8A9BA8)](#uso)
@@ -13,6 +13,8 @@ Dr. Emilio A. Villafañez · Escuela de Arqueología · Universidad Nacional de 
 ### ▶ [Abrir CeraMetric](https://emilios81.github.io/cerametric/)
 
 *Las imágenes no se suben a ningún servidor: todo el procesamiento ocurre en tu computadora.*
+
+**¿Fotos en plena excavación?** [**CeraMetric Campo**](https://emilios81.github.io/cerametric/campo/) es la compañera para el celular: sacás la foto, encerrás con el dedo las piezas y la escala, y lo demás queda en blanco liso, sin redibujar nada. Esa foto se mide acá. Ver [`campo/`](campo/).
 
 ---
 
@@ -62,6 +64,12 @@ Dos caminos, combinables en la misma imagen:
 
 > **Cómo se numeran.** Los tiestos detectados se numeran **en orden de lectura**: por hileras de arriba hacia abajo y, dentro de cada hilera, de izquierda a derecha. La secuencia del `.xlsx` sigue a la fotografía, así que se puede ir tiesto por tiesto sin buscarlos. Los trazados a mano conservan el ID que les pusiste y van después, en el orden en que los trazaste.
 
+**Zona de búsqueda (opcional).** Si la foto tiene cosas que no son tiestos —sombras sueltas, una etiqueta, el borde de la mesa—, con **Zona de búsqueda** (`Z`) encerrás los tiestos y la detección mira **solo ahí adentro**. Hay tres formas, que aparecen en la barra al activar la herramienta: **rectángulo**, **óvalo** (con `Ctrl` sale círculo) y **mano alzada**, que se dibuja sin soltar el botón. Apretar `Z` de nuevo cambia de forma. Podés marcar varias zonas; cada una lleva una **×** en su esquina para quitarla, y lo que queda afuera se ve apagado.
+
+Es lo contrario de *Marcar la escala*: aquella dice qué ignorar, esta dice dónde mirar. Se pueden usar juntas. Un tiesto que queda entero adentro mide exactamente lo mismo que sin zona. Si el borde de la zona le pasa por encima a una pieza —o a la sombra que tiene pegada—, la tarjeta lo avisa con la etiqueta `cortado por la zona`: de ese lado el contorno es el que trazaste, no el de la pieza. Las zonas quedan anotadas en el JSON y en la hoja *Metadatos* del Excel.
+
+> Una sombra **pegada** al tiesto que queda dentro de la zona se sigue tomando como parte de la pieza. Para separarla, pasá la mano alzada justo entre el tiesto y la sombra, o usá la selección manual.
+
 **Detección automática.** Ajustá los parámetros y apretá **Detectar**:
 
 | Parámetro | Para qué sirve |
@@ -97,7 +105,7 @@ Sirve para no confundir cuál número es cuál en piezas irregulares y para ver 
 
 ### 5 · Depurar y exportar
 
-Cada tiesto de la lista de resultados tiene un ícono de papelera para borrarlo: usalo con las sombras o cualquier falso positivo que se haya colado. Si lo que se coló es la escala gráfica, conviene marcarla como zona excluida (paso 2) y volver a detectar: se va entera de una vez, con todas sus manchas internas.
+Cada tiesto de la lista de resultados tiene un ícono de papelera para borrarlo: usalo con las sombras o cualquier falso positivo que se haya colado. Si son muchos, conviene marcar una zona de búsqueda (paso 3) y volver a detectar. Si lo que se coló es la escala gráfica, conviene marcarla como zona excluida (paso 2) y volver a detectar: se va entera de una vez, con todas sus manchas internas.
 
 Exportá en **Excel (.xlsx)**, **CSV**, **JSON** o como **imagen anotada** (la foto con los contornos y los IDs dibujados, para la ficha o la publicación).
 
@@ -122,9 +130,12 @@ El botón **ES · EN** del encabezado cambia toda la interfaz —paneles, ayudas
 | `H` | Mover |
 | `C` | Calibrar |
 | `M` | Selección manual |
+| `X` | Marcar la escala (zona excluida) |
+| `Z` | Zona de búsqueda; apretada de nuevo cambia la forma |
 | `R` | Recortar |
+| `E` | Mover las cotas a mano |
 | `+` / `-` | Zoom |
-| `Ctrl` | Fijar línea horizontal/vertical (durante la calibración) |
+| `Ctrl` | Línea horizontal/vertical al calibrar · círculo al marcar un óvalo · pegar la cota al contorno |
 | `Enter` | Confirmar recorte |
 | `Esc` | Cancelar / volver a mover |
 
@@ -178,6 +189,7 @@ Casi todos los problemas de medición vienen de la foto, no del software:
 - Mide **proyecciones en 2D**: no calcula espesor, curvatura ni volumen.
 - **No corrige la perspectiva.** La precisión depende de que la cámara esté perpendicular.
 - La detección automática **no separa tiestos en contacto**; para esos casos está la selección manual.
+- En **v1.3** la detección automática podía dar un **ancho casi nulo** (0.02 a 0.05 cm) en cerca de 1 de cada 100 tiestos; está corregido en v1.3.1. Si exportaste lotes con v1.3, revisá esa columna y volvé a medir las fotos donde aparezca — ver [CHANGELOG.md](CHANGELOG.md).
 - El **largo** y el **ancho** medidos con **v1.2 o antes no son comparables** con los de v1.3 — el detalle está en el [CHANGELOG](CHANGELOG.md). El área y el perímetro sí siguen siendo comparables.
 - Los datos medidos con **v1.0 no son comparables** con los de v1.1 en adelante — ver [CHANGELOG.md](CHANGELOG.md). Si usaste v1.1 y corregiste la **medida real** de la escala *después* de medir, ese lote hay que volver a exportarlo con v1.2: había un error de redondeo que cuantizaba las métricas.
 
@@ -218,7 +230,7 @@ SheetJS se distribuye bajo su propia licencia; ver [THIRD-PARTY.md](THIRD-PARTY.
 
 ## English summary
 
-**CeraMetric** is an offline-capable, browser-based tool for the morphometric analysis of ceramic sherds. From a single photograph containing a graphic scale, it measures area, perimeter (Moore-neighbourhood contour tracing with the three-parameter Vossepoel-Smeulders correction), length and width. Length and width are chords of the sherd itself: the axis is the long side of the minimum-area bounding rectangle, so it is orientation-independent; length is the longest chord parallel to that axis, and width the perpendicular chord through the midpoint of the length. Both endpoints of each dimension rest on the outline. Sherds can be segmented automatically (Gaussian blur, morphological closing, hole filling, Otsu-assisted thresholding) or outlined by hand. Measurement axes are drawn over each sherd as dimension lines — amber for length, blue for width — so it is always clear which segment each figure comes from. Length and width measured with v1.2 or earlier are not comparable with v1.3; area and perimeter are unchanged. Which measurements reach the export is chosen for the whole batch and, if needed, sherd by sherd. The interface is bilingual (Spanish / English). Results export to XLSX, CSV, JSON and as an annotated image.
+**CeraMetric** is an offline-capable, browser-based tool for the morphometric analysis of ceramic sherds. From a single photograph containing a graphic scale, it measures area, perimeter (Moore-neighbourhood contour tracing with the three-parameter Vossepoel-Smeulders correction), length and width. Length and width are chords of the sherd itself: the axis is the long side of the minimum-area bounding rectangle, so it is orientation-independent; length is the longest chord parallel to that axis, and width the perpendicular chord through the midpoint of the length. Both endpoints of each dimension rest on the outline. Sherds can be segmented automatically (Gaussian blur, morphological closing, hole filling, Otsu-assisted thresholding) or outlined by hand; detection can be confined to search areas drawn as a rectangle, an oval or a freehand outline, so that shadows and clutter outside them are ignored. Measurement axes are drawn over each sherd as dimension lines — amber for length, blue for width — so it is always clear which segment each figure comes from. Length and width measured with v1.2 or earlier are not comparable with v1.3; area and perimeter are unchanged. Which measurements reach the export is chosen for the whole batch and, if needed, sherd by sherd. The interface is bilingual (Spanish / English). Results export to XLSX, CSV, JSON and as an annotated image.
 
 No installation, no server, no data upload — all processing happens in the browser. **[Launch the app](https://emilios81.github.io/cerametric/)** or download the repository and open `index.html` locally (keep `xlsx.full.min.js` in the same folder).
 

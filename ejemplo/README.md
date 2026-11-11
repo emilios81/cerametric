@@ -24,7 +24,7 @@ con figuras de dimensiones exactas conocidas. Sirve para dos cosas:
 
 ## Valores esperados
 
-Medido con la app **v1.3** y los parámetros de arriba:
+Medido con la app **v1.4** y los parámetros de arriba:
 
 | Figura | Métrica | Valor nominal | Medido | Diferencia |
 |---|---|---|---|---|

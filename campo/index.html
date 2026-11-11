@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0D1B2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CM Campo">
+<meta name="description" content="Foto de material en excavación: encerrá con el dedo lo que sirve y el resto queda en blanco, sin redibujar nada, lista para medir en CeraMetric.">
+<title>CeraMetric Campo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:   #0D1B2A;
+  --ink-2: #1A2E40;
+  --ink-3: #243C52;
+  --ink-4: #2E4D65;
+  --line:   rgba(91,191,176,.14);
+  --line-2: rgba(91,191,176,.26);
+  --teal:   #5BBFB0;
+  --teal-2: #7FE3D4;
+  --teal-dim: #3D9E92;
+  --teal-mid: rgba(91,191,176,.18);
+  --rust:   #C86450;
+  --rust-2: #E07A62;
+  --amber:  #D4A259;
+  --t1: #E2EDF5;
+  --t2: #8FAEC0;
+  --t3: #5B7D96;
+  --fd: 'Cormorant Garamond', Georgia, serif;
+  --fb: 'DM Sans', system-ui, sans-serif;
+  --fc: 'DM Mono', ui-monospace, monospace;
+  --barra: 64px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--ink); color: var(--t1);
+  font-family: var(--fb); font-size: 14px; line-height: 1.45;
+  height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+  overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+button:disabled { opacity: .3; cursor: default; }
+svg { flex-shrink: 0; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+[hidden] { display: none !important; }
+
+/* ─── ENCABEZADO ─────────────────────────────── */
+header {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+  padding: calc(6px + env(safe-area-inset-top)) 12px 6px 14px; min-height: 54px;
+  background: var(--ink-2); border-bottom: 1px solid var(--line-2); position: relative; z-index: 20;
+}
+.logo { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo-mark {
+  width: 34px; height: 34px; border-radius: 7px; border: 1px solid var(--line-2);
+  background: linear-gradient(135deg, var(--ink-3), var(--ink-4));
+  display: flex; align-items: center; justify-content: center;
+}
+.logo h1 { font-family: var(--fd); font-size: 21px; font-weight: 600; letter-spacing: .03em; line-height: 1; }
+.logo .ver { display: block; font-family: var(--fc); font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--teal); opacity: .85; margin-top: 3px; }
+.hdr { display: flex; gap: 4px; }
+.ib { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--t2); }
+.ib:active { background: var(--teal-mid); color: var(--t1); }
+
+/* ─── INICIO ─────────────────────────────────── */
+#inicio { flex: 1; overflow-y: auto; padding: 22px 18px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 18px; -webkit-user-select: text; user-select: text; }
+.col { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+.intro { font-family: var(--fd); font-size: 22px; line-height: 1.25; color: var(--t1); }
+.intro b { color: var(--teal-2); font-weight: 600; }
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 18px; border-radius: 12px; font-size: 15px; font-weight: 500;
+}
+.btn.pri { background: linear-gradient(135deg, var(--teal-dim), var(--teal)); color: #06231F; }
+.btn.sec { border: 1px solid var(--line-2); background: rgba(91,191,176,.06); color: var(--t1); }
+.btn:active { filter: brightness(1.12); }
+.btn .ic { width: 22px; height: 22px; }
+.tarjeta { border: 1px solid var(--line); background: rgba(26,46,64,.6); border-radius: 12px; padding: 14px 16px; }
+.tarjeta h2 { font-family: var(--fc); font-size: 10px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
+.tarjeta ol { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; color: var(--t2); font-size: 13.5px; }
+.tarjeta li b { color: var(--t1); font-weight: 500; }
+.nota { font-size: 12px; color: var(--t3); text-align: center; }
+
+/* ─── LIENZO ─────────────────────────────────── */
+#lienzo { flex: 1; position: relative; overflow: hidden; background: #0A1622; }
+#cv { position: absolute; inset: 0; touch-action: none; display: block; }
+.pista {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5;
+  width: max-content; max-width: calc(100% - 24px); pointer-events: none;
+  background: rgba(13,27,42,.88); border: 1px solid var(--line-2); border-radius: 18px;
+  padding: 6px 14px; text-align: center; font-size: 12.5px; color: var(--t1);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.pista small { display: block; font-family: var(--fc); font-size: 10px; color: var(--t3); letter-spacing: .04em; margin-top: 1px; }
+.pista.quita { border-color: rgba(224,122,98,.45); }
+.cuenta {
+  position: absolute; left: 10px; bottom: 10px; z-index: 5; pointer-events: none;
+  font-family: var(--fc); font-size: 11px; color: var(--t2);
+  background: rgba(13,27,42,.82); border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px;
+}
+.flot { position: absolute; right: 10px; bottom: 10px; z-index: 5; width: 44px; height: 44px; border-radius: 12px; background: rgba(13,27,42,.88); border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; color: var(--t2); }
+
+/* ─── BARRA DE HERRAMIENTAS ──────────────────── */
+#barra {
+  flex-shrink: 0; position: relative; z-index: 20; display: flex; align-items: center; gap: 4px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: var(--ink-2); border-top: 1px solid var(--line-2);
+}
+.seg { display: flex; border: 1px solid var(--line-2); border-radius: 11px; overflow: hidden; flex-shrink: 0; }
+.seg button { height: 46px; padding: 0 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 10.5px; color: var(--t3); min-width: 48px; }
+.seg button .ic { width: 19px; height: 19px; }
+.seg button.on.deja { background: rgba(91,191,176,.2); color: var(--teal-2); }
+.seg button.on.quita { background: rgba(200,100,80,.24); color: var(--rust-2); }
+.tb { width: 42px; height: 46px; border-radius: 11px; display: flex; align-items: center; justify-content: center; color: var(--t2); border: 1px solid transparent; flex-shrink: 0; }
+.tb.on { background: var(--teal-mid); color: var(--teal-2); border-color: var(--line-2); }
+.tb:active:not(:disabled) { background: var(--teal-mid); }
+.forma-w { position: relative; flex-shrink: 0; }
+.formas {
+  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 4px; padding: 5px; border-radius: 13px;
+  background: var(--ink-3); border: 1px solid var(--line-2); box-shadow: 0 8px 28px rgba(0,0,0,.5);
+}
+.formas button { width: 54px; height: 54px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 9.5px; color: var(--t2); }
+.formas button.on { background: var(--teal-mid); color: var(--teal-2); }
+.esp { flex: 1; }
+.guardar { height: 46px; padding: 0 12px; border-radius: 11px; display: flex; align-items: center; gap: 7px; font-weight: 500; background: linear-gradient(135deg, var(--teal-dim), var(--teal)); color: #06231F; flex-shrink: 0; }
+.guardar:disabled { background: var(--ink-3); color: var(--t3); opacity: 1; }
+@media (max-width: 359px) { .guardar span { display: none; } .seg button { min-width: 44px; padding: 0 5px; } .tb { width: 38px; } }
+
+/* ─── HOJAS (guardar, ayuda) ─────────────────── */
+.fondo-hoja { position: fixed; inset: 0; z-index: 40; background: rgba(4,10,16,.6); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.fondo-hoja.v { opacity: 1; pointer-events: auto; }
+.hoja {
+  position: fixed; left: 50%; bottom: 0; z-index: 41; width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto;
+  transform: translate(-50%, 104%); transition: transform .24s ease;
+  background: var(--ink-2); border: 1px solid var(--line-2); border-bottom: none; border-radius: 18px 18px 0 0;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); -webkit-user-select: text; user-select: text;
+}
+.hoja.v { transform: translate(-50%, 0); }
+.hoja .tir { width: 40px; height: 4px; border-radius: 2px; background: var(--ink-4); margin: 0 auto 10px; }
+.hoja h3 { font-family: var(--fd); font-size: 22px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.hoja p, .hoja li { color: var(--t2); font-size: 13.5px; }
+.hoja p + p { margin-top: 8px; }
+.hoja b { color: var(--t1); font-weight: 500; }
+.hoja ol { padding-left: 18px; display: flex; flex-direction: column; gap: 9px; }
+.mini-w { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: repeating-conic-gradient(#1d3346 0 25%, #172a3b 0 50%) 0 0/16px 16px; display: flex; justify-content: center; min-height: 120px; align-items: center; }
+#mini { display: block; max-width: 100%; max-height: 34dvh; }
+.estado { font-family: var(--fc); font-size: 11px; color: var(--t3); margin: 8px 0 12px; text-align: center; }
+.campo { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.campo label { font-family: var(--fc); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--t3); }
+.campo input { height: 46px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--ink); color: var(--t1); padding: 0 12px; font: inherit; font-size: 16px; }
+.campo input:focus { outline: none; border-color: var(--teal); }
+.opc { display: flex; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
+.opc button { flex: 1; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--t3); font-size: 13.5px; }
+.opc button.on { background: var(--teal-mid); color: var(--t1); }
+.opc i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--t3); display: inline-block; }
+.dos { display: flex; gap: 8px; margin-top: 4px; }
+.dos .btn { flex: 1; }
+.aviso-wa { margin-top: 12px; font-size: 12px !important; color: var(--t3) !important; }
+
+/* ─── AVISOS Y PROCESANDO ────────────────────── */
+#toast {
+  /* Por encima del contador y del botón de encuadrar, que viven en el borde de abajo. */
+  position: fixed; left: 50%; bottom: calc(var(--barra) + 66px); z-index: 60;
+  transform: translate(-50%, 12px); opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
+  width: max-content; max-width: calc(100% - 28px); text-align: center;
+  background: var(--ink-3); border: 1px solid var(--line-2); border-radius: 12px; padding: 9px 14px; font-size: 13px; color: var(--t1);
+  box-shadow: 0 6px 24px rgba(0,0,0,.45);
+}
+#toast.v { opacity: 1; transform: translate(-50%, 0); }
+#proc { position: fixed; inset: 0; z-index: 70; background: rgba(4,10,16,.72); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.spin { width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--ink-4); border-top-color: var(--teal); animation: g .8s linear infinite; }
+@keyframes g { to { transform: rotate(360deg); } }
+#procTxt { font-family: var(--fc); font-size: 12px; color: var(--t2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg width="26" height="26" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <g stroke="#5BBFB0" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="24 4.5 39.5 13 39.5 35 24 43.5 8.5 35 8.5 13" opacity=".75"/>
+          <path d="M24 14.6H17.6C17.6 18.4 21.6 19.6 21.1 22.6C20.4 26.6 16.6 27.1 17.1 30.6C17.4 32.9 20.1 32.9 20.1 34.6H24" stroke="#7FE3D4" stroke-width="1.6"/>
+          <path d="M24 14.6H30.4C30.4 18.4 26.4 19.6 26.9 22.6C27.6 26.6 31.4 27.1 30.9 30.6C30.6 32.9 27.9 32.9 27.9 34.6H24" stroke="#7FE3D4" stroke-width="1.4" stroke-dasharray="2.2 1.9" opacity=".85"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <h1>CeraMetric</h1>
+      <span class="ver">campo · v1.0</span>
+    </div>
+  </div>
+  <div class="hdr">
+    <button class="ib" id="bNueva" hidden aria-label="Otra foto" title="Otra foto">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M3.5 8h3.2l1.9-2.8h6.8L17.3 8h3.2v11.5h-17z"/><circle cx="12" cy="13.3" r="3.6"/></svg>
+    </button>
+    <button class="ib" id="bAyuda" aria-label="Ayuda" title="Ayuda">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.7v.6"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ══ INICIO ══ -->
+<main id="inicio">
+  <div class="col">
+    <p class="intro">Sacá la foto, <b>encerrá con el dedo lo que sirve</b> y lo demás queda en blanco liso. Lo que marcaste no se mueve ni se redibuja: la foto sale lista para medir en CeraMetric.</p>
+    <button class="btn pri" id="bCamara">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M3.5 8h3.2l1.9-2.8h6.8L17.3 8h3.2v11.5h-17z"/><circle cx="12" cy="13.3" r="3.6"/></svg>
+      Sacar foto
+    </button>
+    <button class="btn sec" id="bGaleria">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>
+      Abrir de la galería
+    </button>
+  </div>
+  <div class="col">
+    <div class="tarjeta">
+      <h2>Para que la foto sirva para medir</h2>
+      <ol>
+        <li><b>Desde arriba</b>, con el celular paralelo al suelo. Una foto inclinada achica lo que queda lejos y eso no se corrige después.</li>
+        <li><b>La escala al lado de las piezas</b> y al mismo nivel, no sobre el perfil ni en el borde de la cuadrícula.</li>
+        <li><b>Encerrá también la escala</b>, si no se borra junto con la tierra.</li>
+        <li>Sobre tierra, <b>la línea que trazás es el borde que se va a medir</b>: acercá con dos dedos y seguilo bien pegado.</li>
+      </ol>
+    </div>
+    <p class="nota">Nada se sube a internet. Una vez abierta, funciona sin señal.</p>
+  </div>
+</main>
+
+<!-- ══ LIENZO ══ -->
+<div id="lienzo" hidden>
+  <canvas id="cv"></canvas>
+  <div class="pista" id="pista"></div>
+  <div class="cuenta" id="cuenta" hidden></div>
+  <button class="flot" id="bEncuadrar" aria-label="Ver la foto entera" title="Ver la foto entera">
+    <svg class="ic" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+  </button>
+</div>
+
+<nav id="barra" hidden>
+  <div class="seg" role="group" aria-label="Qué marcás">
+    <button class="deja on" id="mDeja" title="Dejar: encerrá lo que sirve">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.4"/><path d="M8.4 12.2l2.5 2.5 4.8-5.1"/></svg>
+      Dejar
+    </button>
+    <button class="quita" id="mQuita" title="Quitar: encerrá lo que sobra adentro de una zona">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.4"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/></svg>
+      Quitar
+    </button>
+  </div>
+  <div class="forma-w">
+    <button class="tb" id="bForma" aria-label="Forma" title="Forma de la zona"></button>
+    <div class="formas" id="formas" hidden>
+      <button data-f="libre"><svg class="ic" viewBox="0 0 24 24"><path d="M5 15c-2.2-3.6.4-8.8 5.2-8.4 3.6.3 3.4 3.4 6.4 3.6 3.4.2 4 4.6.6 6.8-3.6 2.3-9.6 2-12.2-2z"/></svg>Mano</button>
+      <button data-f="rect"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="1"/></svg>Rect.</button>
+      <button data-f="circ"><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg>Óvalo</button>
+    </div>
+  </div>
+  <button class="tb" id="bDeshacer" aria-label="Deshacer" title="Deshacer" disabled>
+    <svg class="ic" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+  </button>
+  <button class="tb" id="bPrevia" aria-label="Ver cómo queda" title="Ver cómo queda">
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/></svg>
+  </button>
+  <div class="esp"></div>
+  <button class="guardar" id="bGuardar" disabled>
+    <svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg>
+    <span>Guardar</span>
+  </button>
+</nav>
+
+<!-- ══ HOJA: GUARDAR ══ -->
+<div class="fondo-hoja" id="fondoHoja"></div>
+<section class="hoja" id="hGuardar" aria-label="Guardar la foto limpia">
+  <div class="tir"></div>
+  <h3>Foto limpia
+    <button class="ib" data-cerrar aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </h3>
+  <div class="mini-w"><canvas id="mini"></canvas></div>
+  <p class="estado" id="estado">—</p>
+  <div class="campo">
+    <label>Fondo</label>
+    <div class="opc" id="opFondo">
+      <button data-v="blanco"><i style="background:#fff"></i>Blanco</button>
+      <button data-v="negro"><i style="background:#000"></i>Negro</button>
+    </div>
+  </div>
+  <div class="campo">
+    <label for="sigla">Sigla / UE (opcional)</label>
+    <input id="sigla" type="text" autocomplete="off" autocapitalize="characters" placeholder="ej: PP-UE12" maxlength="40">
+  </div>
+  <p class="estado" id="nombre" style="margin-top:-4px">—</p>
+  <div class="dos">
+    <button class="btn pri" id="bDescargar" disabled>
+      <svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg>
+      Descargar
+    </button>
+    <button class="btn sec" id="bCompartir" hidden disabled>
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
+      Compartir
+    </button>
+  </div>
+  <p class="aviso-wa">En CeraMetric elegí <b>Tipo de fondo: Claro</b> si guardaste con fondo blanco, u <b>Oscuro</b> con negro. Si la mandás por WhatsApp, mandala <b>como documento</b>: como foto la comprime y la achica.</p>
+</section>
+
+<!-- ══ HOJA: AYUDA ══ -->
+<section class="hoja" id="hAyuda" aria-label="Ayuda">
+  <div class="tir"></div>
+  <h3>Cómo se usa
+    <button class="ib" data-cerrar aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </h3>
+  <ol>
+    <li><b>Sacá la foto desde arriba</b>, con el celular paralelo al suelo y la escala apoyada al lado de las piezas, al mismo nivel.</li>
+    <li><b>Dejar</b>: encerrá cada pieza siguiendo su borde, y encerrá la escala. Con <b>dos dedos</b> acercás y movés la foto. La forma se elige en el botón de al lado: <b>mano alzada</b> para seguir un borde, <b>rectángulo</b> para la escala, <b>óvalo</b> solo si calza justo en una pieza redondeada.</li>
+    <li><b>Quitar</b>: si adentro de una zona quedó algo que sobra —una piedra, una raíz, una sombra pegada—, encerralo y se va.</li>
+    <li>Para borrar una zona tocá su <b>×</b>. La flecha deshace el último cambio y el ojo muestra cómo va a quedar.</li>
+    <li><b>Guardar</b>: todo lo que no marcaste queda en blanco liso (o negro, para cerámica clara). Abrí esa foto en CeraMetric, calibrá con la escala y medí como siempre.</li>
+  </ol>
+  <p style="margin-top:12px"><b>Sobre tierra, la línea que trazás es el borde que se va a medir</b>: CeraMetric no distingue la tierra que quedó adentro de la zona de la cerámica. Por eso conviene acercarse y seguir el borde bien pegado. Sobre un fondo liso y claro alcanza con encerrar la pieza holgada.</p>
+  <p><b>Por qué no es como sacar el fondo con IA:</b> esta app no inventa ni redibuja nada. Copia los píxeles marcados tal cual y pinta el resto de un color parejo, así que las piezas y la escala conservan su tamaño exacto.</p>
+  <p>Si la foto es muy grande para la memoria del celular (más de 16 megapíxeles), se achica entera antes de empezar. La escala sigue valiendo, porque se achica todo junto.</p>
+  <p style="color:var(--t3);font-size:12px">Nada se sube a internet: la foto se procesa en el celular. CeraMetric Campo v1.0 · LATDAA.</p>
+</section>
+
+<div id="toast"></div>
+<div id="proc" hidden><div class="spin"></div><div id="procTxt">Procesando…</div></div>
+
+<input type="file" id="fCamara" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGaleria" accept="image/*" hidden>
+
+<script>
+'use strict';
+/* ─── CERAMETRIC CAMPO ───────────────────────────────
+   Sirve para la foto que se saca en plena excavación, donde la cerámica está sobre tierra,
+   piedras y raíces y ninguna detección automática la separa bien. Se encierra con el dedo lo
+   que sirve (las piezas y la escala) y todo lo demás se pinta de un color liso. Los píxeles
+   marcados se copian TAL CUAL: no se mueve, no se escala ni se redibuja nada por separado,
+   así que la escala de la foto sigue valiendo para todo lo que quedó. Esa es la diferencia
+   con sacar el fondo con una IA generativa, que redibuja la imagen y cambia los tamaños.
+   La foto limpia se abre después en CeraMetric de escritorio para calibrar y medir.
+
+   Las zonas viven en píxeles de la imagen: el zoom y el paneo no las mueven. «Dejar» suma,
+   «Quitar» resta, y lo que se resta gana siempre sobre lo que se suma. */
+const LIM=16e6; /* píxeles: el tope de un lienzo en Safari de iPhone es 16.7 millones */
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),ov=document.createElement('canvas'),octx=ov.getContext('2d');
+const COL={deja:'#7FE3D4',quita:'#E07A62'};
+const Z={src:null,url:null,W:0,H:0,red:null,sc:1,tx:0,ty:0,fit:1,cw:0,ch:0,dpr:1,
+  zonas:[],hist:[],drag:null,modo:'deja',forma:'libre',prev:false,fondo:'blanco',
+  ptrs:new Map(),gest:null,trasGesto:false,pan:null,guardada:true,blob:null,gen:0};
+try{if(localStorage.getItem('cm-campo-fondo')==='negro')Z.fondo='negro';
+  const f=localStorage.getItem('cm-campo-forma');if(['libre','rect','circ'].includes(f))Z.forma=f;}catch(e){}
+
+/* ─── AVISOS ─── */
+let toastT=0;
+function aviso(t,ms){const el=$('toast');el.textContent=t;el.classList.add('v');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('v'),ms||3400);}
+function proc(t){$('proc').hidden=!t;if(t)$('procTxt').textContent=t;}
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+/* Dos cuadros de pantalla: lo justo para que el cartel de «procesando» llegue a verse antes
+   de que un cálculo largo bloquee el hilo. Con la app en segundo plano (cambiaste de app
+   justo al abrir la foto) el navegador no dibuja cuadros y esto no terminaba nunca: por eso
+   a los 120 ms sigue igual. */
+const pintar=()=>new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(r));setTimeout(r,120);});
+
+/* ─── CARGAR LA FOTO ─── */
+$('bCamara').onclick=()=>$('fCamara').click();
+$('bGaleria').onclick=()=>$('fGaleria').click();
+$('bNueva').onclick=()=>$('fCamara').click();
+['fCamara','fGaleria'].forEach(id=>$(id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';cargar(f);}));
+async function cargar(file){if(!file)return;
+  if(Z.zonas.length&&!Z.guardada&&!confirm('Hay zonas marcadas sin guardar. ¿Las descartás y abrís otra foto?'))return;
+  proc('Abriendo la foto…');await pintar();
+  const url=URL.createObjectURL(file);
+  /* Se espera el evento de carga y no img.decode(): decode() quedaba colgado para siempre
+     con la página en segundo plano, aunque la imagen ya estuviera cargada. */
+  try{const img=new Image();await new Promise((ok,mal)=>{img.onload=ok;img.onerror=mal;img.src=url;});
+    let W=img.naturalWidth,H=img.naturalHeight,src=img,red=null;
+    if(!W||!H)throw new Error('vacía');
+    /* Una foto de 48 o 50 MP no entra en un lienzo del iPhone. Se achica ENTERA, de una sola
+       vez y con el mismo factor en los dos sentidos: todo queda en la misma proporción, así
+       que la escala fotografiada sigue sirviendo para calibrar. */
+    if(W*H>LIM){const f=Math.sqrt(LIM/(W*H)),w=Math.floor(W*f),h=Math.floor(H*f);
+      const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+      g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);
+      red={de:`${W}×${H}`,a:`${w}×${h}`};src=c;W=w;H=h;}
+    if(Z.url)URL.revokeObjectURL(Z.url);Z.url=red?null:url;if(red)URL.revokeObjectURL(url);
+    Object.assign(Z,{src,W,H,red,zonas:[],hist:[],drag:null,prev:false,guardada:true,blob:null});
+    mostrarLienzo();
+    aviso(red?`Foto achicada de ${red.de} a ${red.a} px para que entre en la memoria del celular. Se achicó entera, así que la escala sigue valiendo.`
+      :'Encerrá cada pieza y la escala con «Dejar». Dos dedos: acercar.',red?6500:4200);
+  }catch(e){URL.revokeObjectURL(url);aviso('No se pudo abrir la imagen. Probá con una foto JPG o PNG.');}
+  finally{proc(false);}}
+function mostrarLienzo(){$('inicio').hidden=true;$('lienzo').hidden=false;$('barra').hidden=false;$('bNueva').hidden=false;
+  medir();encuadrar();actUI();}
+
+/* ─── VISTA: ZOOM Y PANEO ─── */
+function medir(){const r=$('lienzo').getBoundingClientRect();Z.dpr=Math.min(window.devicePixelRatio||1,3);
+  Z.cw=r.width;Z.ch=r.height;cv.width=ov.width=Math.max(1,Math.round(r.width*Z.dpr));cv.height=ov.height=Math.max(1,Math.round(r.height*Z.dpr));
+  cv.style.width=r.width+'px';cv.style.height=r.height+'px';
+  document.documentElement.style.setProperty('--barra',($('barra').offsetHeight||64)+'px');}
+function encuadrar(){if(!Z.src||!Z.cw)return;Z.fit=Math.min(Z.cw/Z.W,Z.ch/Z.H)*0.94;Z.sc=Z.fit;
+  Z.tx=(Z.cw-Z.W*Z.sc)/2;Z.ty=(Z.ch-Z.H*Z.sc)/2;dibujar();}
+/* Hasta 8 píxeles de pantalla por píxel de la foto: alcanza para ver el borde grano a grano. */
+const limSc=s=>Math.min(Math.max(s,Z.fit*0.5),Math.max(Z.fit*2,8));
+function zoomEn(f,x,y){const s=limSc(Z.sc*f),k=s/Z.sc;Z.tx=x-k*(x-Z.tx);Z.ty=y-k*(y-Z.ty);Z.sc=s;dibujar();}
+$('bEncuadrar').onclick=encuadrar;
+window.addEventListener('resize',()=>{if($('lienzo').hidden)return;
+  const cx=(Z.cw/2-Z.tx)/Z.sc,cy=(Z.ch/2-Z.ty)/Z.sc;medir();
+  Z.fit=Math.min(Z.cw/Z.W,Z.ch/Z.H)*0.94;Z.sc=limSc(Z.sc);Z.tx=Z.cw/2-cx*Z.sc;Z.ty=Z.ch/2-cy*Z.sc;dibujar();});
+const s2i=(x,y)=>({x:(x-Z.tx)/Z.sc,y:(y-Z.ty)/Z.sc});
+
+/* ─── ZONAS ─── */
+function caja(z){if(z.t==='libre'){let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    for(const p of z.pts){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1];}return{x0,y0,x1,y1};}
+  return{x0:Math.min(z.x0,z.x1),y0:Math.min(z.y0,z.y1),x1:Math.max(z.x0,z.x1),y1:Math.max(z.y0,z.y1)};}
+/* Traza el borde de una zona en coordenadas de pantalla. */
+function traza(c,z,abierta){c.beginPath();
+  if(z.t==='libre'){z.pts.forEach((p,i)=>{const x=p[0]*Z.sc+Z.tx,y=p[1]*Z.sc+Z.ty;if(i)c.lineTo(x,y);else c.moveTo(x,y);});if(!abierta)c.closePath();return;}
+  const b=caja(z),x0=b.x0*Z.sc+Z.tx,y0=b.y0*Z.sc+Z.ty,x1=b.x1*Z.sc+Z.tx,y1=b.y1*Z.sc+Z.ty;
+  if(z.t==='circ')c.ellipse((x0+x1)/2,(y0+y1)/2,Math.max(0,(x1-x0)/2),Math.max(0,(y1-y0)/2),0,0,Math.PI*2);
+  else c.rect(x0,y0,x1-x0,y1-y0);}
+/* La × de cada zona, en la esquina superior derecha de su caja, con radio de dedo. */
+function cruzPos(z){const b=caja(z);return{x:b.x1*Z.sc+Z.tx-4,y:b.y0*Z.sc+Z.ty+4};}
+function hitCruz(x,y){for(let i=Z.zonas.length-1;i>=0;i--){const c=cruzPos(Z.zonas[i]);if(Math.hypot(c.x-x,c.y-y)<=20)return i;}return -1;}
+function cruz(o,z){const c=cruzPos(z),col=z.quita?COL.quita:COL.deja;
+  o.beginPath();o.arc(c.x,c.y,11,0,Math.PI*2);o.fillStyle='rgba(13,27,42,.92)';o.fill();o.lineWidth=1.5;o.strokeStyle=col;o.stroke();
+  o.beginPath();o.moveTo(c.x-4,c.y-4);o.lineTo(c.x+4,c.y+4);o.moveTo(c.x+4,c.y-4);o.lineTo(c.x-4,c.y+4);o.lineWidth=2;o.stroke();}
+
+function dibujar(){const c=ctx;c.setTransform(Z.dpr,0,0,Z.dpr,0,0);c.fillStyle='#0A1622';c.fillRect(0,0,Z.cw,Z.ch);if(!Z.src)return;
+  c.save();c.translate(Z.tx,Z.ty);c.scale(Z.sc,Z.sc);
+  /* De cerca se ven los píxeles tal cual, sin suavizar: es lo que permite trazar el borde
+     justo donde está y no sobre un borroneo. */
+  c.imageSmoothingEnabled=Z.sc<2;c.imageSmoothingQuality='high';c.drawImage(Z.src,0,0);c.restore();
+  const o=octx;o.setTransform(Z.dpr,0,0,Z.dpr,0,0);o.clearRect(0,0,Z.cw,Z.ch);
+  const deja=Z.zonas.filter(z=>!z.quita),quita=Z.zonas.filter(z=>z.quita);
+  const ix=Z.tx,iy=Z.ty,iw=Z.W*Z.sc,ih=Z.H*Z.sc;
+  if(Z.prev){
+    /* Cómo va a quedar: el mismo orden que la máscara de la exportación — se pinta todo, se
+       abren las zonas de «Dejar» y se vuelven a pintar las de «Quitar». */
+    o.fillStyle=Z.fondo==='negro'?'#000':'#fff';o.fillRect(ix,iy,iw,ih);
+    o.globalCompositeOperation='destination-out';deja.forEach(z=>{traza(o,z);o.fill();});
+    o.globalCompositeOperation='source-over';quita.forEach(z=>{traza(o,z);o.fill();});
+  }else if(Z.zonas.length||Z.drag){
+    if(deja.length){o.fillStyle='rgba(6,14,22,.62)';o.fillRect(ix,iy,iw,ih);
+      o.globalCompositeOperation='destination-out';deja.forEach(z=>{traza(o,z);o.fill();});o.globalCompositeOperation='source-over';}
+    quita.forEach(z=>{traza(o,z);o.fillStyle='rgba(200,100,80,.42)';o.fill();});
+    o.lineWidth=2;o.setLineDash([7,5]);
+    Z.zonas.forEach(z=>{traza(o,z);o.strokeStyle=z.quita?COL.quita:COL.deja;o.stroke();});
+    o.setLineDash([]);
+    if(Z.drag){const d=Z.drag;traza(o,d,d.t==='libre');o.lineWidth=2.4;o.strokeStyle=d.quita?COL.quita:COL.deja;o.stroke();}
+    else Z.zonas.forEach(z=>cruz(o,z));
+  }
+  c.setTransform(1,0,0,1,0,0);c.drawImage(ov,0,0);}
+
+/* ─── HISTORIAL ─── */
+function guardaHist(){Z.hist.push(Z.zonas.slice());if(Z.hist.length>60)Z.hist.shift();}
+function deshacer(){if(!Z.hist.length)return;Z.zonas=Z.hist.pop();Z.guardada=false;actUI();dibujar();}
+$('bDeshacer').onclick=deshacer;
+function quitaZona(i){guardaHist();Z.zonas.splice(i,1);Z.guardada=false;actUI();dibujar();aviso('Zona borrada. La flecha la devuelve.');}
+function cierraZona(){const d=Z.drag;Z.drag=null;if(!d)return;
+  /* Medido en pantalla: un toque sin querer no llega a 10 px. Una zona finita y larga sí
+     vale —la escala, vista con la foto entera, ocupa apenas unos píxeles de alto—, así que
+     alcanza con 10 px de largo y 4 de ancho. */
+  const b=caja(d),lw=(b.x1-b.x0)*Z.sc,lh=(b.y1-b.y0)*Z.sc;
+  if(!(Math.max(lw,lh)>=10)||!(Math.min(lw,lh)>=4)||(d.t==='libre'&&d.pts.length<3)){aviso('Muy chica: no se marcó nada. Para algo chico, acercá con dos dedos.');return;}
+  if(b.x1<0||b.y1<0||b.x0>Z.W||b.y0>Z.H){aviso('Esa zona quedó fuera de la foto.');return;}
+  guardaHist();
+  Z.zonas.push(d.t==='libre'?{t:'libre',quita:d.quita,pts:d.pts}:{t:d.t,quita:d.quita,...b});
+  Z.guardada=false;actUI();
+  if(d.quita&&!Z.zonas.some(z=>!z.quita))aviso('«Quitar» saca cosas de adentro de lo que marcaste con «Dejar». Primero encerrá la pieza.',4500);}
+
+/* ─── PUNTERO: un dedo dibuja, dos dedos acercan y mueven ─── */
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+function dosDedos(){const[a,b]=[...Z.ptrs.values()];return{d:Math.hypot(b.x-a.x,b.y-a.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};}
+cv.addEventListener('pointerdown',e=>{if(!Z.src)return;e.preventDefault();ocultaFormas();
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  const p=pos(e);
+  /* Con mouse: rueda = zoom, botón del medio o derecho = mover. */
+  if(e.pointerType==='mouse'&&e.button!==0){Z.pan={x:p.x,y:p.y,tx:Z.tx,ty:Z.ty};return;}
+  Z.ptrs.set(e.pointerId,p);
+  if(Z.ptrs.size===2){Z.drag=null;const g=dosDedos();Z.gest={...g,sc:Z.sc,tx:Z.tx,ty:Z.ty};Z.trasGesto=true;dibujar();return;}
+  if(Z.ptrs.size>2||Z.trasGesto)return;
+  const k=hitCruz(p.x,p.y);if(k>=0){quitaZona(k);Z.trasGesto=true;return;}
+  if(Z.prev){Z.prev=false;actUI();}
+  const q=s2i(p.x,p.y),quita=Z.modo==='quita';
+  Z.drag=Z.forma==='libre'?{t:'libre',quita,pts:[[q.x,q.y]],ult:p}:{t:Z.forma,quita,x0:q.x,y0:q.y,x1:q.x,y1:q.y};
+  dibujar();});
+cv.addEventListener('pointermove',e=>{const p=pos(e);
+  if(Z.pan){Z.tx=Z.pan.tx+p.x-Z.pan.x;Z.ty=Z.pan.ty+p.y-Z.pan.y;dibujar();return;}
+  if(!Z.ptrs.has(e.pointerId))return;Z.ptrs.set(e.pointerId,p);
+  if(Z.gest&&Z.ptrs.size>=2){const g=dosDedos(),G=Z.gest,s=limSc(G.sc*g.d/Math.max(1,G.d));
+    const ix=(G.mx-G.tx)/G.sc,iy=(G.my-G.ty)/G.sc;Z.sc=s;Z.tx=g.mx-ix*s;Z.ty=g.my-iy*s;dibujar();return;}
+  const d=Z.drag;if(!d)return;
+  if(d.t==='libre'){
+    /* Un punto cada 3 px de pantalla, usando también los eventos intermedios que el
+       navegador junta en uno: un trazo rápido no se corta en tramos rectos. */
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    for(const ce of (evs.length?evs:[e])){const pp=pos(ce);if(Math.hypot(pp.x-d.ult.x,pp.y-d.ult.y)>=3){const q=s2i(pp.x,pp.y);d.pts.push([q.x,q.y]);d.ult=pp;}}}
+  else{const q=s2i(p.x,p.y);let x=q.x,y=q.y;
+    /* Con Mayúscula (en compu) el óvalo sale círculo y el rectángulo, cuadrado. */
+    if(e.shiftKey){const dx=x-d.x0,dy=y-d.y0,m=Math.max(Math.abs(dx),Math.abs(dy));x=d.x0+(dx<0?-m:m);y=d.y0+(dy<0?-m:m);}
+    d.x1=x;d.y1=y;}
+  dibujar();});
+function finPuntero(e){if(Z.pan){Z.pan=null;return;}
+  if(!Z.ptrs.has(e.pointerId))return;Z.ptrs.delete(e.pointerId);
+  if(Z.ptrs.size<2)Z.gest=null;
+  if(Z.ptrs.size===0){
+    /* Una zona se cierra al levantar el dedo. Si el sistema cancela el toque (una
+       notificación, un gesto del borde), el trazo a medias se descarta. */
+    if(Z.drag&&!Z.trasGesto&&e.type!=='pointercancel')cierraZona();
+    Z.drag=null;Z.trasGesto=false;}
+  dibujar();}
+cv.addEventListener('pointerup',finPuntero);
+cv.addEventListener('pointercancel',finPuntero);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();if(!Z.src)return;const p=pos(e);zoomEn(e.deltaY<0?1.15:1/1.15,p.x,p.y);},{passive:false});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();deshacer();}
+  if(e.key==='Escape'){Z.drag=null;cierraHojas();ocultaFormas();dibujar();}});
+
+/* ─── BARRA ─── */
+const ICF={libre:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 15c-2.2-3.6.4-8.8 5.2-8.4 3.6.3 3.4 3.4 6.4 3.6 3.4.2 4 4.6.6 6.8-3.6 2.3-9.6 2-12.2-2z"/></svg>',
+  rect:'<svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="1"/></svg>',
+  circ:'<svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg>'};
+const PISTA={
+  /* Sobre tierra, todo lo que queda adentro de la zona se mide como pieza: un óvalo holgado
+     alrededor de un tiesto mide también la tierra que lo rodea (en la prueba, 45 cm² para
+     una pieza de 27). Por eso el óvalo pide calzar justo y el rectángulo se ofrece para la
+     escala, que es recta. */
+  deja:{libre:'Dejar · seguí con el dedo el borde de cada pieza',rect:'Dejar · arrastrá un rectángulo: ideal para la escala',circ:'Dejar · óvalo: que calce justo en el borde de la pieza'},
+  quita:{libre:'Quitar · rodeá lo que sobra: piedra, raíz, sombra',rect:'Quitar · arrastrá un rectángulo sobre lo que sobra',circ:'Quitar · arrastrá un óvalo sobre lo que sobra'}};
+function actUI(){
+  $('mDeja').classList.toggle('on',Z.modo==='deja');$('mQuita').classList.toggle('on',Z.modo==='quita');
+  $('bForma').innerHTML=ICF[Z.forma];
+  document.querySelectorAll('#formas button').forEach(b=>b.classList.toggle('on',b.dataset.f===Z.forma));
+  $('bDeshacer').disabled=!Z.hist.length;
+  $('bPrevia').classList.toggle('on',Z.prev);
+  const nd=Z.zonas.filter(z=>!z.quita).length,nq=Z.zonas.length-nd;
+  $('bGuardar').disabled=!nd;
+  const pi=$('pista');pi.classList.toggle('quita',Z.modo==='quita');
+  pi.innerHTML=Z.prev?'Así va a quedar · tocá la foto para seguir marcando'
+    :`${PISTA[Z.modo][Z.forma]}<small>dos dedos: acercar y mover${Z.modo==='deja'?' · encerrá también la escala':''}</small>`;
+  const cu=$('cuenta');cu.hidden=!Z.zonas.length;
+  cu.textContent=`${nd} ${nd===1?'zona':'zonas'}`+(nq?` · ${nq} ${nq===1?'quitada':'quitadas'}`:'');}
+$('mDeja').onclick=()=>{Z.modo='deja';actUI();};
+$('mQuita').onclick=()=>{Z.modo='quita';actUI();};
+$('bForma').onclick=e=>{e.stopPropagation();$('formas').hidden=!$('formas').hidden;};
+document.querySelectorAll('#formas button').forEach(b=>b.onclick=()=>{Z.forma=b.dataset.f;try{localStorage.setItem('cm-campo-forma',Z.forma);}catch(_){}ocultaFormas();actUI();});
+function ocultaFormas(){$('formas').hidden=true;}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.forma-w'))ocultaFormas();});
+$('bPrevia').onclick=()=>{Z.prev=!Z.prev;if(Z.prev&&!Z.zonas.some(z=>!z.quita))aviso('Todavía no marcaste nada: así saldría todo en '+(Z.fondo==='negro'?'negro.':'blanco.'));actUI();dibujar();};
+
+/* ─── MÁSCARA ───
+   1 = se conserva, 0 = se pinta. Se rasteriza a mano, fila por fila, y no con el lienzo:
+   el lienzo suaviza los bordes y dejaría un halo de medios tonos que CeraMetric podría
+   tomar como borde de la pieza. Un píxel entra si su CENTRO cae adentro. La mano alzada se
+   rellena por número de vueltas, igual que la dibuja la pantalla: un trazo que se cruza a
+   sí mismo no deja agujeros. Primero se abren todas las zonas de «Dejar» y después se
+   cierran las de «Quitar», así quitar gana siempre. */
+function mascara(w,h){const m=new Uint8Array(w*h);
+  const pasada=(z,v)=>{const tramo=(y,xa,xb)=>{const a=Math.max(0,Math.ceil(xa-0.5)),b=Math.min(w-1,Math.floor(xb-0.5));if(b>=a)m.fill(v,y*w+a,y*w+b+1);};
+    const c=caja(z),ya=Math.max(0,Math.ceil(c.y0-0.5)),yb=Math.min(h-1,Math.floor(c.y1-0.5));
+    if(z.t==='rect'){for(let y=ya;y<=yb;y++)tramo(y,c.x0,c.x1);return;}
+    if(z.t==='circ'){const cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2,rx=(c.x1-c.x0)/2,ry=(c.y1-c.y0)/2;if(!(rx>0&&ry>0))return;
+      for(let y=ya;y<=yb;y++){const q=1-((y+0.5-cy)/ry)**2;if(q<0)continue;const hw=rx*Math.sqrt(q);tramo(y,cx-hw,cx+hw);}return;}
+    const p=z.pts,n=p.length;
+    for(let y=ya;y<=yb;y++){const yc=y+0.5,xs=[];
+      for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];
+        if((a[1]<=yc&&b[1]>yc)||(b[1]<=yc&&a[1]>yc))xs.push([a[0]+(yc-a[1])*(b[0]-a[0])/(b[1]-a[1]),b[1]>a[1]?1:-1]);}
+      xs.sort((u,v)=>u[0]-v[0]);let vueltas=0;
+      for(let i=0;i<xs.length-1;i++){vueltas+=xs[i][1];if(vueltas!==0)tramo(y,xs[i][0],xs[i+1][0]);}}};
+  Z.zonas.forEach(z=>{if(!z.quita)pasada(z,1);});
+  Z.zonas.forEach(z=>{if(z.quita)pasada(z,0);});
+  return m;}
+
+/* ─── GUARDAR ─── */
+function abreHoja(id){$('fondoHoja').classList.add('v');$(id).classList.add('v');}
+function cierraHojas(){$('fondoHoja').classList.remove('v');document.querySelectorAll('.hoja').forEach(h=>h.classList.remove('v'));}
+$('fondoHoja').onclick=cierraHojas;
+document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=cierraHojas);
+$('bAyuda').onclick=()=>abreHoja('hAyuda');
+$('bGuardar').onclick=async()=>{if(!Z.zonas.some(z=>!z.quita))return;actFondo();actNombre();abreHoja('hGuardar');await generar();};
+/* Arma la foto limpia a resolución completa. Los píxeles marcados se copian tal cual; el
+   resto se pinta del color de fondo. Se guarda en PNG, que no comprime con pérdida: un JPG
+   ensuciaría con manchas el borde recién recortado. */
+async function generar(){const yo=++Z.gen;Z.blob=null;$('bDescargar').disabled=true;$('bCompartir').disabled=true;
+  $('estado').textContent='Preparando la foto…';proc('Preparando la foto limpia…');await pintar();
+  try{const w=Z.W,h=Z.H,c=document.createElement('canvas');c.width=w;c.height=h;
+    const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(Z.src,0,0);
+    const id=g.getImageData(0,0,w,h),d=id.data,m=mascara(w,h),v=Z.fondo==='negro'?0:255;
+    for(let i=0,j=0;i<m.length;i++,j+=4){
+      if(!m[i]){d[j]=d[j+1]=d[j+2]=v;d[j+3]=255;}
+      /* Una imagen con transparencia (un PNG ya recortado) se apoya sobre el color de fondo,
+         para que lo transparente no salga negro. */
+      else if(d[j+3]<255){const a=d[j+3]/255;d[j]=d[j]*a+v*(1-a);d[j+1]=d[j+1]*a+v*(1-a);d[j+2]=d[j+2]*a+v*(1-a);d[j+3]=255;}}
+    g.putImageData(id,0,0);
+    const t=$('mini'),f=Math.min(1,640/Math.max(w,h));t.width=Math.max(1,Math.round(w*f));t.height=Math.max(1,Math.round(h*f));
+    const tg=t.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(c,0,0,t.width,t.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));c.width=c.height=1;
+    if(yo!==Z.gen)return;
+    if(!blob)throw new Error('sin blob');
+    Z.blob=blob;$('bDescargar').disabled=false;$('bCompartir').disabled=false;
+    $('estado').textContent=`${w} × ${h} px · ${(blob.size/1048576).toFixed(1)} MB · PNG`+(Z.red?` · achicada de ${Z.red.de}`:'');
+  }catch(e){if(yo===Z.gen)$('estado').textContent='⚠ No alcanzó la memoria para armar la foto. Cerrá otras apps y probá de nuevo.';}
+  finally{if(yo===Z.gen)proc(false);}}
+function actFondo(){document.querySelectorAll('#opFondo button').forEach(b=>b.classList.toggle('on',b.dataset.v===Z.fondo));}
+document.querySelectorAll('#opFondo button').forEach(b=>b.onclick=()=>{if(Z.fondo===b.dataset.v)return;Z.fondo=b.dataset.v;
+  try{localStorage.setItem('cm-campo-fondo',Z.fondo);}catch(_){}actFondo();dibujar();generar();});
+const dos=n=>String(n).padStart(2,'0');
+function nombreArchivo(){const s=$('sigla').value.normalize('NFD').replace(/[̀-ͯ]/g,'').trim().replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40);
+  const d=new Date(),f=`${d.getFullYear()}-${dos(d.getMonth()+1)}-${dos(d.getDate())}_${dos(d.getHours())}-${dos(d.getMinutes())}`;
+  return `${s||'campo'}_${f}.png`;}
+function actNombre(){$('nombre').textContent=nombreArchivo();}
+$('sigla').addEventListener('input',actNombre);
+$('bDescargar').onclick=()=>{if(!Z.blob)return;const n=nombreArchivo(),a=document.createElement('a'),u=URL.createObjectURL(Z.blob);
+  a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000);
+  Z.guardada=true;aviso('Guardada: '+n);};
+/* Compartir abre el menú del celular (Drive, correo, WhatsApp…). Solo aparece donde el
+   navegador sabe compartir archivos. */
+const puedeCompartir=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}));}catch(e){return false;}})();
+$('bCompartir').hidden=!puedeCompartir;
+$('bCompartir').onclick=async()=>{if(!Z.blob)return;const n=nombreArchivo();
+  try{await navigator.share({files:[new File([Z.blob],n,{type:'image/png'})],title:n});Z.guardada=true;}
+  catch(e){if(e&&e.name!=='AbortError')aviso('No se pudo compartir. Probá con Descargar.');}};
+
+window.addEventListener('beforeunload',e=>{if(Z.zonas.length&&!Z.guardada){e.preventDefault();e.returnValue='';}});
+actUI();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

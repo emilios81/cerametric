@@ -2,6 +2,126 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.4] — 2026-11-10
+
+**Zonas de búsqueda: decirle a la detección dónde mirar.** No cambia ninguna medida. Sin
+zonas la aplicación se comporta igual que v1.3.1, y un tiesto que queda entero adentro de
+una zona da exactamente los mismos cuatro valores que sin ella.
+
+### Agregado
+
+- **Zona de búsqueda** (tecla `Z`, botón en la barra y arriba del paso 3). Se encierran los
+  tiestos con un **rectángulo**, un **óvalo** o un **trazo a mano alzada** y la detección
+  automática trabaja solo ahí adentro. Lo de afuera —sombras sueltas, la etiqueta, el borde
+  de la mesa, basura del fondo— no entra. Es para la foto que no se puede limpiar: evita
+  tener que sacarle el fondo con otro programa o borrar falsos positivos de a uno.
+
+  Es lo contrario de **Marcar la escala** (`X`), que dice qué ignorar; las dos se pueden
+  usar juntas. Se pueden marcar varias zonas, cada una con su **×** para quitarla. La forma
+  se elige con tres botones que aparecen en la barra solo mientras la herramienta está
+  activa, o apretando `Z` de nuevo; con `Ctrl` el óvalo sale círculo. Con zonas marcadas
+  el resto de la foto se ve apagado, y la **Prevista** pinta solo adentro.
+
+  Lo de afuera se descarta **antes** del cierre morfológico y del relleno de agujeros, no
+  al final: así una sombra de afuera no llega a puentearse con un tiesto de adentro.
+
+- **Aviso de pieza cortada.** Si el borde de una zona pasa por encima de una pieza —o de
+  la sombra que tiene pegada—, de ese lado su contorno es el de la zona y no el propio, y
+  el área y el perímetro dependen de por dónde se trazó. La aplicación lo dice: la tarjeta
+  del tiesto lleva la etiqueta `cortado por la zona`, la barra de estado lo nombra, y queda
+  anotado en la hoja *Metadatos* del `.xlsx` y en el JSON (`cortado_por_zona`). Pasar la
+  mano alzada justo entre un tiesto y su sombra es un uso legítimo; el aviso está para que
+  ese borde trazado a pulso quede registrado.
+
+- Las zonas usadas quedan en la hoja *Metadatos* (*Zonas de búsqueda*) y en el JSON
+  (`zonas_busqueda_px`, con la forma y las coordenadas en píxeles de la imagen).
+
+  | Verificación | Resultado |
+  |---|---|
+  | `ejemplo/imagen_de_prueba.png` sin zonas | las cinco figuras idénticas a v1.3.1 |
+  | La misma, cada figura encerrada en un rectángulo, un óvalo y una mano alzada | las cuatro medidas idénticas a las de sin zona |
+  | Zona que parte el rectángulo al medio | 23.14 cm² en vez de 45.98, marcado `cortado por la zona` |
+  | Fotografía real con nota, tiesto, naipe y escala | sin zona, 5 piezas; con una zona alrededor del tiesto, 1, con las mismas medidas |
+  | Imagen de 24 MP con tres zonas (una a mano alzada de 400 puntos) | la detección tarda 0.2 s más que sin zonas |
+
+- **CeraMetric Campo** (carpeta [`campo/`](campo/)), app para el celular que se instala y
+  funciona sin señal. Es para la foto que se saca en plena excavación, con la cerámica sobre
+  tierra, piedras y raíces: se encierran con el dedo las piezas y la escala (mano alzada,
+  rectángulo u óvalo; «Quitar» saca lo que sobra adentro de una zona) y todo lo demás se
+  pinta de blanco o negro liso. Los píxeles marcados se copian tal cual —no es una IA que
+  redibuje—, así que la escala sigue valiendo, y la foto se guarda en PNG para medirla en
+  CeraMetric. Una foto de más de 16 MP se achica entera, con el mismo factor en los dos
+  sentidos, porque es el tope de un lienzo en Safari de iPhone.
+
+  | Verificación | Resultado |
+  |---|---|
+  | Píxeles marcados en la foto guardada | 1.103.846 de 1.103.846 idénticos al original; el resto, blanco puro |
+  | Tiesto elíptico (50.27 cm², 10 × 6.4 cm) trazado pegado al borde, medido en CeraMetric | 49.89 cm², 9.97 × 6.39 cm |
+  | Pieza de 27.28 cm² encerrada con un óvalo holgado sobre tierra | 45.22 cm²: se mide la tierra que quedó adentro (por eso la app pide seguir el borde) |
+  | Foto de 48 MP | achicada a 4618 × 3464; proporción pieza/regla 0.5002 contra 0.5 real |
+
+### Corregido
+
+- **Restaurar imagen original** dejaba las zonas excluidas en las coordenadas del recorte,
+  así que quedaban corridas sobre otra parte de la foto. Ahora vuelven a su lugar, igual
+  que las zonas de búsqueda.
+
+- **La sugerencia de Otsu daba un umbral absurdo en fotos de más de 16.7 megapíxeles con el
+  fondo de un solo tono exacto** —blanco puro después de sacarle el fondo, por ejemplo—. El
+  histograma se contaba con un tipo de número que deja de sumar de a uno al llegar a
+  16.777.216. En una imagen de 24 MP con fondo blanco liso ahora sugiere 172; antes, 244.
+  En fotos más chicas la sugerencia no cambia (la imagen de prueba sigue dando 166).
+
+- **El cartel de «procesando» quedaba colgado** si en una foto de más de 16.7 megapíxeles
+  el umbral estaba tan mal puesto que toda la imagen salía como una sola pieza. Ahora esa
+  pieza se mide como cualquier otra, y si la detección falla por otro motivo el cartel se
+  cierra y la barra de estado lo avisa. Las medidas no cambian.
+
+### Cambios menores
+
+- Los archivos exportados pasan a llamarse `cerametric_v14.xlsx`, `.csv` y `.json`, y el
+  campo *Aplicación* de los metadatos dice `CeraMetric v1.4`.
+
+## [1.3.1] — 2026-11-10
+
+**Corrige un error del `Ancho` en la detección automática.** No cambia ninguna definición:
+el largo y el ancho siguen siendo las cuerdas de v1.3. El `Área`, el `Perímetro` y el
+`Largo` no se tocaron, y el trazado manual tampoco.
+
+> **Si mediste un lote con v1.3 por detección automática, revisá la columna `Ancho`:** un
+> valor de 0.02 a 0.05 cm en un tiesto de varios centímetros es este error. Volvé a medir
+> esa foto con v1.3.1. Los anchos que no dieron ese valor absurdo estaban bien.
+
+### Corregido
+
+- **El ancho salía casi en cero en cerca de 1 de cada 100 tiestos.** En vez del ancho real
+  daba unos 1.5 px —0.02 a 0.03 cm con las escalas habituales—. Para tomar el ancho se
+  miran los puntos del contorno que caen en una franja perpendicular al eje, a la altura
+  del punto medio del largo. Esa franja tenía 1 px de grosor, y el contorno detectado
+  avanza de a un píxel en recto o en diagonal: un paso diagonal mide hasta 1.41 px a lo
+  largo del eje, así que el borde podía saltar la franja entera de un lado de la pieza. Si
+  del otro lado caían dos píxeles vecinos, se los tomaba por las dos puntas del ancho. La
+  franja arranca ahora en 1.5 px, que ningún paso del contorno puede saltar.
+
+  Dependía de la posición exacta de la pieza sobre la grilla de píxeles, no de su forma:
+  la misma pieza corrida una fracción de píxel o girada un grado medía bien. Por eso no
+  aparecía en la imagen de prueba.
+
+  | Verificación | v1.3 | **v1.3.1** |
+  |---|---|---|
+  | Rectángulo, elipse y cuatro contornos irregulares girados de a 1°–1.5° (4680 casos) | 25 anchos colapsados | **0** |
+  | Rectángulo 8.5 × 5.4 cm girado 166°, sin desenfoque ni cierre | 8.50 · 0.03 | **8.50 · 5.41** |
+  | Lote sintético de 40 piezas en 24 MP, parámetros por omisión | 1 pieza con ancho 0.02 | **ninguna; esa pieza da 7.79** |
+  | `ejemplo/imagen_de_prueba.png`, las cinco figuras | — | **idénticas a v1.3 en las cuatro medidas** |
+
+  En los tiestos que ya medían bien el ancho puede moverse, a lo sumo, en la centésima de
+  centímetro: la franja más gruesa mira un punto más de cada lado.
+
+### Cambios menores
+
+- Los archivos exportados pasan a llamarse `cerametric_v131.xlsx`, `.csv` y `.json`, y el
+  campo *Aplicación* de los metadatos dice `CeraMetric v1.3.1`.
+
 ## [1.3] — 2026-09-04
 
 **Cambian la definición del largo y del ancho, y se van tres métricas.** El `Área` y el

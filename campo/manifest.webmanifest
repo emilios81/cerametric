@@ -1,0 +1,17 @@
+{
+  "name": "CeraMetric Campo",
+  "short_name": "CM Campo",
+  "description": "Foto de material en excavación: encerrá con el dedo lo que sirve y el resto queda en blanco, sin redibujar nada, lista para medir en CeraMetric.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0D1B2A",
+  "theme_color": "#0D1B2A",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
