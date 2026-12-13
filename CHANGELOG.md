@@ -2,6 +2,101 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.5] — 2026-12-13
+
+**El fondo se quita adentro de la aplicación.** Hasta v1.4 la detección funcionaba bien
+solo si antes se le sacaba el fondo a la foto con otro programa, y eso era un paso de más
+con un riesgo: una IA generativa que «limpia» la foto la redibuja, y al redibujarla cambia
+la escala. Desde v1.5 se carga la foto tal como salió de la cámara —tiestos sobre una tela
+o cartulina lisa— y la aplicación separa el fondo sola, por su **color**. Lo que queda mal
+se arregla con un **cuentagotas** y una **gomita**.
+
+Las medidas de la detección por brillo, el método de antes, **no cambian**: con ese método
+la imagen de prueba da los mismos números que v1.4.
+
+### Agregado
+
+- **Paso F · Quitar el fondo**, una tarjeta nueva entre la carga y la calibración. Al
+  cargar la foto el fondo ya está separado: lo que se ve **a cuadritos** es fondo y lo que
+  se ve con su color es lo que se va a medir. La vista es exactamente la máscara que mide
+  la detección (menos las zonas de búsqueda): lo que se ve separado se mide separado.
+
+  Cómo lo hace, en criollo:
+  1. Toma el **color más frecuente** de la foto como color del fondo, y ajusta una
+     superficie que sigue cómo ese color va cambiando de una punta a la otra de la imagen.
+     Así una tela con luz despareja, o con las esquinas más oscuras, sigue siendo fondo.
+  2. Mide cuánto se aparta cada pixel de ese fondo, en el espacio de color CIELab (el que
+     se parece a cómo vemos las diferencias), con algo menos de peso para la luminosidad:
+     una sombra suave cambia sobre todo el brillo, un tiesto cambia el color.
+  3. La **tolerancia automática** es el valle del histograma de esas distancias: el punto
+     donde hay menos pixeles indecisos, o sea donde mover el corte cambia menos el área.
+  4. Un pixel es pieza si pasa la tolerancia **y** la mitad del contraste de su vecindario:
+     el borde cae a mitad del degradado, igual que el umbral por brillo. Esto también corta
+     el puente de sombra entre dos tiestos cercanos.
+
+- **Cuentagotas** (`F`). Un clic en un pedazo de fondo que quedó, o en la sombra pegada a
+  un tiesto, suma ese color al fondo —con todos los tonos intermedios entre el fondo y ese
+  color, que es la penumbra—. Cada color sumado queda como una muestra con su **×**.
+- **Gomita** (`G`). Se arrastra para **borrar** lo que sobra o **devolver** lo que faltó;
+  `Mayús` invierte el modo mientras se arrastra y `[` `]` cambian el tamaño. La gomita
+  manda sobre todo, también sobre el relleno de agujeros y el cierre. Los trazos se guardan
+  como dibujo (no como pixeles pintados), así que se deshacen de a uno y acompañan al
+  recorte.
+- `Ctrl+Z` deshace colores y trazos en orden inverso; **Volver al automático** borra todo.
+- **Tolerancia a mano**, con una deslizadora. Si se la mueve, aparece al lado la
+  automática con un botón **Aplicar** para volver a ella.
+- Casilla **Ver la imagen sin fondo**, para alternar con la foto original.
+- La hoja *Metadatos* y el JSON (`separacion_fondo`) anotan el método, la tolerancia
+  usada —y si fue a mano o automática, con el valor automático al lado—, los colores
+  sumados con el cuentagotas (en Lab) y la cantidad de retoques con la gomita.
+
+### Cambiado
+
+- El método anterior —umbral de brillo con la sugerencia de Otsu y el tipo de fondo— pasa
+  a la tarjeta F como **Brillo — fondo claro** y **Brillo — fondo oscuro**. Da exactamente
+  lo mismo que en v1.4. El umbral, la sugerencia de Otsu y el selector *Tipo de fondo*
+  salieron del paso 3.
+- Con el fondo por color, el **cierre morfológico no une piezas distintas**. Un cierre
+  común de radio 2 soldaba dos tiestos que se tocaban en una punta, que en la vista se
+  veían separados y se medían como uno. Ahora cada pixel se agrega solo si cerca hay una
+  sola pieza; donde no hay contacto da lo mismo que el cierre de siempre. Con el método por
+  brillo el cierre no cambió.
+
+### Medidas
+
+El método por color corta el borde con el mismo criterio que el umbral (a mitad del
+degradado), así que las medidas son **comparables** con las de v1.4. En la imagen de
+prueba, con desenfoque 1, cierre 2 y la tolerancia automática (7.25):
+
+| Figura | Métrica | Nominal | v1.4 / v1.5 por brillo (umbral 166) | v1.5 por color |
+|---|---|---|---|---|
+| Rectángulo | Área · Perímetro | 45.90 cm² · — | 45.98 · 27.56 | 45.98 · 27.56 |
+| | Largo × Ancho | 8.50 × 5.40 | 8.52 × 5.41 | 8.52 × 5.41 |
+| Círculo ⌀ 4 cm | Área · Perímetro | 12.57 · 12.57 | 12.56 · 12.49 | 12.61 · 12.52 |
+| Triángulo | Área · Largo × Ancho | 12.00 · 6.00 × — | 11.94 · 5.93 × 2.68 | 12.01 · 5.95 × 2.68 |
+
+| Verificación | Resultado |
+|---|---|
+| Imagen de prueba con el método por brillo | las cinco figuras idénticas a v1.4 |
+| Fotos reales de Balcosna sobre tela azul y sobre tela beige con tarjeta IFRAO (4 MP) | el fondo sale solo, sin tocar nada; en la tela beige, dos tiestos que se tocan en una punta se miden por separado |
+| Cuentagotas sobre la sombra pegada a un tiesto | la sombra pasa a ser fondo; el área del tiesto baja 3 % |
+| Cierre sin unir contra el cierre común, en la imagen de prueba (sin piezas en contacto) | las cinco figuras miden igual |
+| Cierre de radio 2 contra ninguno, en fotos reales | área +0.01 a +0.06 %; perímetro −0.1 a −1.6 % (se lleva el serrucho del borde) |
+| Foto de 4 MP | cargar y separar el fondo, 0.5 s; mover la tolerancia, 0.06 s; sumar un color, 0.2 s |
+| Foto de 27 MP | cargar, 2.9 s; mover la tolerancia, 0.5 s; sumar un color, 2.4 s |
+
+### Limitaciones conocidas
+
+- El fondo por color supone una tela o cartulina **lisa y de un solo color**, aunque tenga
+  luz despareja. Un fondo estampado, con pliegues marcados o de dos colores pide el
+  cuentagotas varias veces, o el método por brillo.
+- Un tiesto **del mismo color que el fondo** se pierde. Lo mismo vale para una sombra gris
+  sobre fondo blanco y un tiesto gris: el cuentagotas que se lleva la sombra se puede
+  llevar parte de la pieza. `Ctrl+Z` lo deshace; ahí conviene la gomita.
+- Si ya había tiestos medidos y se cambia el fondo, sus contornos siguen siendo los
+  viejos hasta apretar **Detectar** (la barra de estado lo avisa). No se vuelve a detectar
+  solo porque detectar de nuevo pisa las cotas movidas a mano.
+
 ## [1.4] — 2026-11-10
 
 **Zonas de búsqueda: decirle a la detección dónde mirar.** No cambia ninguna medida. Sin

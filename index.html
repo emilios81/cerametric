@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CeraMetric v1.4 — LATDAA</title>
+<title>CeraMetric v1.5 — LATDAA</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%235BBFB0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><polygon points='24 4.5 39.5 13 39.5 35 24 43.5 8.5 35 8.5 13' opacity='.75'/><line x1='24' y1='7' x2='24' y2='41' opacity='.4'/><path d='M24 14.6H17.6C17.6 18.4 21.6 19.6 21.1 22.6C20.4 26.6 16.6 27.1 17.1 30.6C17.4 32.9 20.1 32.9 20.1 34.6H24' stroke-width='2'/><path d='M24 14.6H30.4C30.4 18.4 26.4 19.6 26.9 22.6C27.6 26.6 31.4 27.1 30.9 30.6C30.6 32.9 27.9 32.9 27.9 34.6H24' stroke-width='2' stroke-dasharray='3 2.4'/></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -530,6 +530,24 @@ select option { background: var(--ink-2); }
 /* Las tres formas de la zona de búsqueda: a la vista solo con esa herramienta activa. */
 .tg.zf { display: none; }
 .tg.zf.v { display: flex; }
+/* Tamaño de la gomita, en píxeles de pantalla: lo que tapa el círculo es lo que se borra. */
+.gtam { width: 76px; margin: 0 4px 0 6px; }
+
+/* ─── COLORES DE FONDO (v1.5) ────────────────────── */
+.fsw { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 2px; }
+.fsw span {
+  position: relative; width: 24px; height: 24px; border-radius: 5px;
+  border: 1px solid var(--line-2); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25);
+}
+.fsw span.auto::after {
+  content: 'A'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--fc); font-size: 9px; color: rgba(255,255,255,.85); text-shadow: 0 0 3px rgba(0,0,0,.8);
+}
+.fsw span button {
+  position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--line-2); background: var(--ink-2);
+  color: var(--rust); font-size: 9px; line-height: 12px; cursor: pointer;
+}
 .zl { font-family: var(--fc); font-size: 10px; color: var(--t3); min-width: 34px; text-align: center; }
 
 /* ─── VIEWPORT ───────────────────────────────────── */
@@ -658,7 +676,7 @@ kbd {
     </div>
     <div class="logo-text">
       <h1>CeraMetric</h1>
-      <span class="ver">morphometric analysis · v1.4</span>
+      <span class="ver">morphometric analysis · v1.5</span>
     </div>
   </div>
   <div class="hdr-right">
@@ -704,6 +722,70 @@ kbd {
   </div>
 
   <div class="card">
+    <div class="slbl"><div class="snum p" id="sF">F</div>Quitar el fondo</div>
+    <p class="info">Al abrir la imagen el programa reconoce solo el color del fondo y lo saca: lo que se ve <b>a cuadritos</b> es fondo. Si quedó pegada una sombra o un pedazo de fondo, sumá ese color con el <b>cuentagotas</b> (<kbd>F</kbd>) o borralo con la <b>gomita</b> (<kbd>G</kbd>).</p>
+    <label>Separar el fondo por</label>
+    <select id="bgMode" disabled onchange="fondoModo(this.value)">
+      <option value="color">Color (automático)</option>
+      <option value="light">Brillo — fondo claro</option>
+      <option value="dark">Brillo — fondo oscuro</option>
+    </select>
+    <div id="fdColor">
+      <label>Colores de fondo</label>
+      <div class="fsw" id="fdSw"></div>
+      <label>Tolerancia</label>
+      <div class="thr">
+        <input type="range" id="tolS" min="1" max="40" value="10" step="0.25" oninput="onTol(this.value)" disabled>
+        <span class="thrv" id="tolV">10</span>
+      </div>
+      <div id="tChip" class="oc hidden">
+        Automática: <b id="tolAutoV">—</b>
+        <button class="btn bs" style="padding:2px 8px;font-size:9px;margin-left:auto" onclick="fdTolAuto()">Aplicar</button>
+      </div>
+      <div class="g2">
+        <button class="btn bs" id="btnGotas" disabled onclick="setTool('gotas')">
+          <svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5"/><path d="M16.5 3.2a2.3 2.3 0 0 1 3.3 3.3l-2 2-3.3-3.3z"/><path d="M15.2 7.8L6.4 16.6 5 20l3.4-1.4 8.8-8.8"/></svg>
+          Cuentagotas
+        </button>
+        <button class="btn bs" id="btnGoma" disabled onclick="setTool('goma')">
+          <svg viewBox="0 0 24 24"><path d="M7.5 20h12"/><path d="M4.6 14.6l9.2-9.2a2 2 0 0 1 2.8 0l3 3a2 2 0 0 1 0 2.8L12 18.8a4 4 0 0 1-2.8 1.2H8.4a2 2 0 0 1-1.4-.6l-2.4-2.4a1.7 1.7 0 0 1 0-2.4z"/><path d="M9 10.2l5.3 5.3"/></svg>
+          Gomita
+        </button>
+      </div>
+      <div class="g2">
+        <button class="btn bw" id="btnFdUndo" disabled onclick="fdDeshacer()">
+          <svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+          Deshacer
+        </button>
+        <button class="btn bs" id="btnFdReset" disabled onclick="fdReset()">
+          <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+          Volver al automático
+        </button>
+      </div>
+      <label class="axtog"><input type="checkbox" id="fdVer" checked onchange="fondoVer(this.checked)">Ver la imagen sin fondo</label>
+      <div id="fdInfo" class="info" style="color:var(--teal)"></div>
+      <details class="axhelp">
+        <summary>Cómo separa el fondo</summary>
+        <p>Busca el color que más se repite en la foto —el del fondo— y sigue cómo va cambiando de un lado a otro, porque casi nunca está parejo: la luz cae hacia las esquinas. Después mide cuánto se aparta cada píxel de ese fondo; lo que se aparta más que la <b>tolerancia</b> es tiesto.</p>
+        <p>La tolerancia <b>automática</b> se pone en el hueco entre el fondo y las piezas, donde hay menos píxeles dudosos: ahí la medida es la que menos depende de dónde se corte. Y el borde de cada pieza se corta a <b>mitad de camino</b> entre su color y el del fondo, así la sombra pegada al tiesto queda afuera.</p>
+        <p>Una <b>sombra</b> que quede pegada se saca con el cuentagotas: ese color, y todos los tonos que hay entre él y el fondo, pasan a ser fondo. En fondo blanco una sombra gris y un tiesto gris tienen el mismo color: ahí conviene la gomita.</p>
+      </details>
+    </div>
+    <div id="fdBrillo" class="hidden">
+      <p class="info">El método anterior: separa por el brillo de cada píxel. Sirve con fondo liso, bien parejo y sin sombras.</p>
+      <label>Umbral de binarización</label>
+      <div class="thr">
+        <input type="range" id="thrS" min="5" max="250" value="128" oninput="onThr(this.value)" disabled>
+        <span class="thrv" id="thrV">128</span>
+      </div>
+      <div id="oChip" class="oc hidden">
+        Otsu sugiere: <b id="otsuV">—</b>
+        <button class="btn bs" style="padding:2px 8px;font-size:9px;margin-left:auto" onclick="applyOtsu()">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
     <div class="slbl"><div class="snum p" id="s2">2</div>Calibración de escala</div>
     <button class="btn bs bf" id="btnExcl" disabled onclick="setTool('excluir')">
       <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5" stroke-dasharray="3 2"/><line x1="6.5" y1="16.5" x2="17.5" y2="7.5"/></svg>
@@ -735,28 +817,14 @@ kbd {
     <div id="zonaInfo" class="info" style="color:var(--t1)"></div>
     <label>Desenfoque gaussiano</label>
     <div class="thr">
-      <input type="range" id="blurS" min="0" max="5" value="1" step="1" oninput="document.getElementById('blurV').textContent=this.value" disabled>
+      <input type="range" id="blurS" min="0" max="5" value="1" step="1" oninput="document.getElementById('blurV').textContent=this.value" onchange="fdBlurCambio()" disabled>
       <span class="thrv" id="blurV">1</span>
     </div>
     <label>Cierre morfológico (px)</label>
     <div class="thr">
-      <input type="range" id="closeS" min="0" max="8" value="2" step="1" oninput="document.getElementById('closeV').textContent=this.value" disabled>
+      <input type="range" id="closeS" min="0" max="8" value="2" step="1" oninput="document.getElementById('closeV').textContent=this.value" onchange="fdCierreCambio()" disabled>
       <span class="thrv" id="closeV">2</span>
     </div>
-    <label>Umbral de binarización</label>
-    <div class="thr">
-      <input type="range" id="thrS" min="5" max="250" value="128" oninput="onThr(this.value)" disabled>
-      <span class="thrv" id="thrV">128</span>
-    </div>
-    <div id="oChip" class="oc hidden">
-      Otsu sugiere: <b id="otsuV">—</b>
-      <button class="btn bs" style="padding:2px 8px;font-size:9px;margin-left:auto" onclick="applyOtsu()">Aplicar</button>
-    </div>
-    <label>Tipo de fondo</label>
-    <select id="bgMode" disabled>
-      <option value="light">Claro (blanco / beige)</option>
-      <option value="dark">Oscuro</option>
-    </select>
     <label>Área mínima (cm²)</label>
     <input type="number" id="minArea" value="0.5" min="0.05" step="0.05" disabled>
     <div class="g2">
@@ -834,6 +902,23 @@ kbd {
       <button class="tb" id="tbAx" onclick="setTool('cotas')" disabled title="Mover las cotas a mano (E)">
         <svg viewBox="0 0 24 24"><line x1="5" y1="18" x2="19" y2="6"/><circle cx="5" cy="18" r="2.6" fill="currentColor" stroke="none"/><circle cx="19" cy="6" r="2.6" fill="currentColor" stroke="none"/></svg>
       </button>
+    </div>
+    <div class="tg">
+      <button class="tb" id="tbGotas" onclick="setTool('gotas')" disabled title="Cuentagotas — sumar un color de fondo (F)">
+        <svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5"/><path d="M16.5 3.2a2.3 2.3 0 0 1 3.3 3.3l-2 2-3.3-3.3z"/><path d="M15.2 7.8L6.4 16.6 5 20l3.4-1.4 8.8-8.8"/></svg>
+      </button>
+      <button class="tb" id="tbGoma" onclick="setTool('goma')" disabled title="Gomita — borrar o devolver a mano (G)">
+        <svg viewBox="0 0 24 24"><path d="M7.5 20h12"/><path d="M4.6 14.6l9.2-9.2a2 2 0 0 1 2.8 0l3 3a2 2 0 0 1 0 2.8L12 18.8a4 4 0 0 1-2.8 1.2H8.4a2 2 0 0 1-1.4-.6l-2.4-2.4a1.7 1.7 0 0 1 0-2.4z"/><path d="M9 10.2l5.3 5.3"/></svg>
+      </button>
+    </div>
+    <div class="tg zf" id="gForm">
+      <button class="tb on" id="gBorrar" onclick="setGoma(1)" title="Borrar: lo pintado pasa a ser fondo">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" stroke-dasharray="2.6 2.2"/><line x1="8.5" y1="12" x2="15.5" y2="12"/></svg>
+      </button>
+      <button class="tb" id="gDevolver" onclick="setGoma(2)" title="Devolver: lo pintado vuelve a ser tiesto">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><line x1="8.5" y1="12" x2="15.5" y2="12"/><line x1="12" y1="8.5" x2="12" y2="15.5"/></svg>
+      </button>
+      <input type="range" id="gTam" class="gtam" min="6" max="160" value="28" step="1" oninput="setGomaTam(+this.value)" title="Tamaño de la gomita ([ y ])">
     </div>
     <div class="tg zf" id="zForm">
       <button class="tb on" id="zfRect" onclick="setForma('rect')" title="Zona rectangular">
@@ -973,7 +1058,7 @@ kbd {
   <div class="sdi"><div class="sd" id="dC"></div><span id="sC">Sin calibrar</span></div>
   <div class="sdi"><div class="sd" id="dD"></div><span id="sD">Sin detección</span></div>
   <div style="flex:1"></div>
-  <span id="sMsg" style="color:var(--t3)">CeraMetric v1.4</span>
+  <span id="sMsg" style="color:var(--t3)">CeraMetric v1.5</span>
 </div>
 
 <canvas id="pc" style="display:none"></canvas>
@@ -1136,7 +1221,47 @@ const EN={
  'Zonas excluidas de la detección':'Areas excluded from detection','Imagen (px)':'Image (px)','ninguno':'none',
  'Cuerdas del tiesto: el eje es el lado largo del rectángulo mínimo; el largo, la cuerda más larga en esa dirección; el ancho, la cuerda perpendicular por el punto medio del largo. Las cuatro puntas apoyan en el contorno.':'Chords of the sherd: the axis is the long side of the minimum-area rectangle; the length is the longest chord in that direction; the width, the perpendicular chord through the midpoint of the length. All four ends rest on the outline.',
  'Una columna aparece si al menos un tiesto la pidió; en los que no la piden la celda queda vacía.':'A column appears if at least one sherd asked for it; in those that did not, the cell is left blank.',
- 'la columna «Editado a mano» dice qué se movió en cada uno; esa dimensión manda en Largo/Ancho y la automática queda en «Largo/Ancho calculado»':'the “Edited by hand” column states what was moved in each; that dimension governs Length/Width and the automatic one stays in “Computed length/width”','manual':'manual','auto':'auto','área':'area','perímetro':'perimeter'
+ 'la columna «Editado a mano» dice qué se movió en cada uno; esa dimensión manda en Largo/Ancho y la automática queda en «Largo/Ancho calculado»':'the “Edited by hand” column states what was moved in each; that dimension governs Length/Width and the automatic one stays in “Computed length/width”','manual':'manual','auto':'auto','área':'area','perímetro':'perimeter',
+ /* fondo por color (v1.5) */
+ 'Quitar el fondo':'Remove the background',
+ 'Al abrir la imagen el programa reconoce solo el color del fondo y lo saca: lo que se ve':'When the image opens, the program recognises the background colour by itself and takes it out: whatever shows',
+ 'a cuadritos':'as a checkerboard',
+ 'es fondo. Si quedó pegada una sombra o un pedazo de fondo, sumá ese color con el':'is background. If a shadow or a patch of background is left stuck to a sherd, add that colour with the',
+ 'cuentagotas':'eyedropper',') o borralo con la':') or wipe it out with the','gomita':'eraser',
+ 'Separar el fondo por':'Separate the background by','Color (automático)':'Colour (automatic)',
+ 'Brillo — fondo claro':'Brightness — light background','Brillo — fondo oscuro':'Brightness — dark background',
+ 'Colores de fondo':'Background colours','Tolerancia':'Tolerance','Automática:':'Automatic:',
+ 'Cuentagotas':'Eyedropper','Gomita':'Eraser','Volver al automático':'Back to automatic',
+ 'Ver la imagen sin fondo':'Show the image without background','Cómo separa el fondo':'How the background is separated',
+ 'Busca el color que más se repite en la foto —el del fondo— y sigue cómo va cambiando de un lado a otro, porque casi nunca está parejo: la luz cae hacia las esquinas. Después mide cuánto se aparta cada píxel de ese fondo; lo que se aparta más que la':'It finds the colour that repeats the most in the photo — the background — and follows how it changes from one side to the other, because it is hardly ever even: the light falls off towards the corners. Then it measures how far each pixel strays from that background; whatever strays further than the',
+ 'tolerancia':'tolerance','es tiesto.':'is sherd.',
+ 'La tolerancia':'The',
+ 'automática':'automatic',
+ 'se pone en el hueco entre el fondo y las piezas, donde hay menos píxeles dudosos: ahí la medida es la que menos depende de dónde se corte. Y el borde de cada pieza se corta a':'tolerance sits in the gap between the background and the pieces, where there are fewest doubtful pixels: there the measurement depends least on where the cut falls. And the edge of each piece is cut',
+ 'mitad de camino':'halfway',
+ 'entre su color y el del fondo, así la sombra pegada al tiesto queda afuera.':'between its colour and the background’s, so the shadow stuck to the sherd stays out.',
+ 'Una':'A','sombra':'shadow',
+ 'que quede pegada se saca con el cuentagotas: ese color, y todos los tonos que hay entre él y el fondo, pasan a ser fondo. En fondo blanco una sombra gris y un tiesto gris tienen el mismo color: ahí conviene la gomita.':'left stuck on is taken out with the eyedropper: that colour, and every tone between it and the background, become background. On a white background a grey shadow and a grey sherd have the same colour: there the eraser is the better tool.',
+ 'El método anterior: separa por el brillo de cada píxel. Sirve con fondo liso, bien parejo y sin sombras.':'The earlier method: it separates by the brightness of each pixel. It works with a plain, very even background and no shadows.',
+ 'Cuentagotas — sumar un color de fondo (F)':'Eyedropper — add a background colour (F)','Gomita — borrar o devolver a mano (G)':'Eraser — erase or restore by hand (G)',
+ 'Borrar: lo pintado pasa a ser fondo':'Erase: what you paint becomes background','Devolver: lo pintado vuelve a ser tiesto':'Restore: what you paint becomes sherd again',
+ 'Tamaño de la gomita ([ y ])':'Eraser size ([ and ])',
+ 'Cuentagotas  ·  clic en el fondo o en la sombra que quedó pegada  ·  Ctrl+Z = deshacer':'Eyedropper  ·  click the background or the shadow left stuck on  ·  Ctrl+Z = undo',
+ 'Gomita  ·  arrastrá para borrar  ·  Mayús = devolver  ·  [ ] = tamaño  ·  Ctrl+Z = deshacer':'Eraser  ·  drag to erase  ·  Shift = restore  ·  [ ] = size  ·  Ctrl+Z = undo',
+ 'Gomita  ·  arrastrá para devolver  ·  Mayús = borrar  ·  [ ] = tamaño  ·  Ctrl+Z = deshacer':'Eraser  ·  drag to restore  ·  Shift = erase  ·  [ ] = size  ·  Ctrl+Z = undo',
+ 'Separando el fondo…':'Separating the background…',
+ 'Imagen cargada — fondo separado por color: lo que se ve a cuadritos es fondo. Iniciá la calibración.':'Image loaded — background separated by colour: the checkerboard is background. Start the calibration.',
+ 'Fondo separado por color: lo que se ve a cuadritos es fondo.':'Background separated by colour: the checkerboard is background.',
+ '⚠ No se pudo separar el fondo — probá con el método por brillo.':'⚠ The background could not be separated — try the brightness method.',
+ 'Color de fondo sumado, con sus sombras y medios tonos. Si se llevó parte de un tiesto, Ctrl+Z.':'Background colour added, with its shadows and in-between tones. If it took part of a sherd with it, Ctrl+Z.',
+ 'Color quitado.':'Colour removed.','Nada para deshacer.':'Nothing to undo.','Deshecho.':'Undone.',
+ 'Fondo automático otra vez: se quitaron los colores sumados y los retoques de la gomita.':'Automatic background again: the added colours and the eraser touch-ups were removed.',
+ 'La gomita y el cuentagotas funcionan con el fondo por color.':'The eraser and the eyedropper work with colour separation.',
+ 'Fondo reconocido automáticamente':'Background recognised automatically','Color sumado con el cuentagotas — la × lo quita':'Colour added with the eyedropper — the × removes it',
+ 'color(es) sumado(s)':'colour(s) added','retoque(s) con la gomita':'eraser touch-up(s)',
+ 'Separación del fondo':'Background separation','Por color del fondo':'By background colour','Por brillo — fondo claro':'By brightness — light background','Por brillo — fondo oscuro':'By brightness — dark background',
+ 'El fondo cambió: apretá Detectar para volver a medir.':'The background changed: press Detect to measure again.',
+ 'Tolerancia de color':'Colour tolerance','la automática da':'the automatic one gives','Colores de fondo sumados':'Background colours added','Retoques con la gomita':'Eraser touch-ups'
 };
 let LANG='es',I18N_IDX=null;
 /* Se llama tr() y no t() porque `t` ya es nombre de parámetro en dimLine, drawAxes,
@@ -1164,10 +1289,10 @@ function setLang(l){
   document.getElementById('lgEn').classList.toggle('on',l==='en');
   document.documentElement.lang=l;
   try{localStorage.setItem('cerametric-lang',l);}catch(e){}
-  renderResults();zonaUI();
+  renderResults();zonaUI();fdUI();
   const mb=document.getElementById('mb');if(mb&&mb.dataset.k)mb.textContent=tr(mb.dataset.k);
 }
-const S={img:null,origImg:null,tx:0,ty:0,sc:1,isc:1,vpW:0,vpH:0,tool:'pan',pan:{on:false,sx:0,sy:0,tx:0,ty:0},ctrl:false,mpos:{ix:0,iy:0},calPts:[],calDone:false,pxPerCm:null,calCm:null,prevPpc:null,rgba:null,seq:0,manSeq:0,showAxes:true,cols:{area:true,perim:true,largo:true,ancho:true},axDrag:null,expImg:false,excl:[],exclDrag:null,zonas:[],zDrag:null,zForma:'rect',cropOff:{x:0,y:0},noClick:false,sherds:[],manualSherds:[],poly:[],polyClosed:false,otsuT:null,grayCache:null,crop:{on:false,sx:0,sy:0,ex:0,ey:0,dragging:false,confirmed:false}};
+const S={img:null,origImg:null,tx:0,ty:0,sc:1,isc:1,vpW:0,vpH:0,tool:'pan',pan:{on:false,sx:0,sy:0,tx:0,ty:0},ctrl:false,mpos:{ix:0,iy:0},calPts:[],calDone:false,pxPerCm:null,calCm:null,prevPpc:null,rgba:null,seq:0,manSeq:0,showAxes:true,cols:{area:true,perim:true,largo:true,ancho:true},axDrag:null,expImg:false,excl:[],exclDrag:null,zonas:[],zDrag:null,zForma:'rect',cropOff:{x:0,y:0},noClick:false,sherds:[],manualSherds:[],poly:[],polyClosed:false,otsuT:null,grayCache:null,fondo:null,fdHist:[],fdVer:true,gModo:1,gTam:28,gDrag:null,mIn:false,crop:{on:false,sx:0,sy:0,ex:0,ey:0,dragging:false,confirmed:false}};
 const COLS=['#5BBFB0','#7EC8FF','#A0D080','#D0A0F0','#F0C840','#80D0C8','#9EC8FF','#B0E09A','#F08080','#C8B880'];
 const MCOL='#E8956A';
 const mc=document.getElementById('mc'),oc=document.getElementById('oc'),pc=document.getElementById('pc');
@@ -1175,12 +1300,12 @@ const ctx=mc.getContext('2d'),octx=oc.getContext('2d'),pctx=pc.getContext('2d');
 const vp=document.getElementById('vp');
 function resizeVP(){const r=vp.getBoundingClientRect();S.vpW=r.width;S.vpH=r.height;mc.width=oc.width=r.width;mc.height=oc.height=r.height;render();}
 window.addEventListener('resize',resizeVP);resizeVP();
-function resetAll(){S.excl=[];S.exclDrag=null;exclUI();S.zonas=[];S.zDrag=null;S.cropOff={x:0,y:0};zonaUI();S.calPts=[];S.calDone=false;S.pxPerCm=null;S.calCm=null;S.prevPpc=null;S.rgba=null;document.getElementById('btnOrig').classList.add('hidden');S.sherds=[];S.manualSherds=[];S.manSeq=0;S.poly=[];S.polyClosed=false;S.otsuT=null;S.grayCache=null;S.crop={on:false,sx:0,sy:0,ex:0,ey:0,dragging:false,confirmed:false};document.getElementById('calInfo').textContent='';document.getElementById('calRes').classList.add('hidden');document.getElementById('oChip').classList.add('hidden');document.getElementById('manInfo').textContent='';document.getElementById('btnUndo').disabled=true;document.getElementById('btnClr').disabled=true;document.getElementById('btnRec').disabled=true;document.getElementById('cropBar').classList.remove('v');ndot('s2','p');ndot('s3','p');ndot('sM','p');setDot('C','',tr('Sin calibrar'));setDot('D','',tr('Sin detección'));renderResults();disableStep3();disableExport();}
+function resetAll(){S.fondo=null;S.fdHist=[];S.gDrag=null;fdUI();ndot('sF','p');S.excl=[];S.exclDrag=null;exclUI();S.zonas=[];S.zDrag=null;S.cropOff={x:0,y:0};zonaUI();S.calPts=[];S.calDone=false;S.pxPerCm=null;S.calCm=null;S.prevPpc=null;S.rgba=null;document.getElementById('btnOrig').classList.add('hidden');S.sherds=[];S.manualSherds=[];S.manSeq=0;S.poly=[];S.polyClosed=false;S.otsuT=null;S.grayCache=null;S.crop={on:false,sx:0,sy:0,ex:0,ey:0,dragging:false,confirmed:false};document.getElementById('calInfo').textContent='';document.getElementById('calRes').classList.add('hidden');document.getElementById('oChip').classList.add('hidden');document.getElementById('manInfo').textContent='';document.getElementById('btnUndo').disabled=true;document.getElementById('btnClr').disabled=true;document.getElementById('btnRec').disabled=true;document.getElementById('cropBar').classList.remove('v');ndot('s2','p');ndot('s3','p');ndot('sM','p');setDot('C','',tr('Sin calibrar'));setDot('D','',tr('Sin detección'));renderResults();disableStep3();disableExport();}
 function clearAll(){S.sherds=[];S.manualSherds=[];S.manSeq=0;S.poly=[];S.polyClosed=false;document.getElementById('manInfo').textContent='';document.getElementById('btnUndo').disabled=true;document.getElementById('btnClr').disabled=true;ndot('s3','p');ndot('sM','p');setDot('D','',tr('Sin detección'));renderResults();disableExport();render();setMsg(tr('Selecciones limpiadas.'));}
 function i2s(ix,iy){return{sx:ix*S.sc+S.tx,sy:iy*S.sc+S.ty}}
 function s2i(sx,sy){return{ix:(sx-S.tx)/S.sc,iy:(sy-S.ty)/S.sc}}
 function snapAx(p0,p1){return Math.abs(p1.ix-p0.ix)>Math.abs(p1.iy-p0.iy)?{ix:p1.ix,iy:p0.iy}:{ix:p0.ix,iy:p1.iy}}
-function render(){ctx.clearRect(0,0,mc.width,mc.height);octx.clearRect(0,0,oc.width,oc.height);if(!S.img)return;ctx.save();ctx.translate(S.tx,S.ty);ctx.scale(S.sc,S.sc);ctx.drawImage(S.img,0,0);ctx.restore();drawZonas();drawExcl();drawSherds();drawManualSherds();drawAxes();drawCal();drawPoly();drawCropRect();}
+function render(){ctx.clearRect(0,0,mc.width,mc.height);octx.clearRect(0,0,oc.width,oc.height);if(!S.img)return;/* Sin fondo: el damero marca lo que el programa tomó como fondo. */const sinFondo=fdActivo()&&S.fdVer;if(sinFondo){ctx.fillStyle=fdPatron();ctx.fillRect(S.tx,S.ty,S.img.width*S.sc,S.img.height*S.sc);}ctx.save();ctx.translate(S.tx,S.ty);ctx.scale(S.sc,S.sc);ctx.drawImage(sinFondo?S.fondo.cv:S.img,0,0);ctx.restore();drawZonas();drawExcl();drawSherds();drawManualSherds();drawAxes();drawCal();drawPoly();drawCropRect();drawGomaCursor();}
 /* La caja de área mínima. Desde v1.3 ya NO se mide: está para que se vea en qué DIRECCIÓN
    se tomaron el largo y el ancho, que son cuerdas de la propia pieza (ver cuerdas()). Sin
    ella, en un fragmento deforme, no hay manera de saber de dónde salió el eje — y también
@@ -1408,7 +1533,7 @@ function axReset(k){const sh=[...S.sherds,...S.manualSherds].find(x=>x._k===k);i
 function toggleAxes(v){S.showAxes=v;render();}
 document.getElementById('fi').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>loadImg(ev.target.result);r.readAsDataURL(f);e.target.value='';});
 document.getElementById('cm').addEventListener('input',()=>{if(!S.calDone||S.calPts.length!==2)return;const cm=parseFloat(document.getElementById('cm').value);if(!(cm>0)){document.getElementById('calInfo').textContent=tr('⚠ Medida real inválida (cm > 0).');return;}const[p0,p1]=S.calPts;const pxD=Math.hypot(p1.ix-p0.ix,p1.iy-p0.iy);const old=S.pxPerCm;S.calCm=cm;S.pxPerCm=pxD/cm;document.getElementById('pxCm').textContent=S.pxPerCm.toFixed(2);document.getElementById('calInfo').textContent=`✓ ${pxD.toFixed(1)} px = ${cm} cm`;setDot('C','on',`${S.pxPerCm.toFixed(1)} px/cm`);if(old!==S.pxPerCm&&recomputeCm())setMsg(tr('Medida real cambiada — escala y métricas recalculadas.'));else setMsg(tr('Medida real cambiada — escala recalculada.'));render();});
-function loadImg(src){const img=new Image();img.onerror=()=>{setMsg(tr('⚠ No se pudo cargar la imagen — formato no soportado por el navegador (usá JPG o PNG).'));};img.onload=()=>{S.img=img;S.origImg=img;resetAll();pc.width=img.width;pc.height=img.height;pctx.drawImage(img,0,0);const id=pctx.getImageData(0,0,img.width,img.height);S.grayCache=computeGray(id);S.rgba=id.data;S.otsuT=otsuCalc(S.grayCache,img.width*img.height);document.getElementById('otsuV').textContent=S.otsuT;document.getElementById('oChip').classList.remove('hidden');resizeVP();resetZoom();document.getElementById('ph').classList.add('hidden');document.getElementById('imgBadge').textContent=`${img.width}×${img.height}`;document.getElementById('imgBadge').classList.remove('hidden');setDot('I','on',`${img.width}×${img.height}`);enableBaseUI();ndot('s1','d');setTool('calibrate');setMsg(tr('Imagen cargada — iniciá la calibración.'));};img.src=src;}
+function loadImg(src){const img=new Image();img.onerror=()=>{setMsg(tr('⚠ No se pudo cargar la imagen — formato no soportado por el navegador (usá JPG o PNG).'));};img.onload=()=>{S.img=img;S.origImg=img;resetAll();pc.width=img.width;pc.height=img.height;pctx.drawImage(img,0,0);const id=pctx.getImageData(0,0,img.width,img.height);S.grayCache=computeGray(id);S.rgba=id.data;S.otsuT=otsuCalc(S.grayCache,img.width*img.height);document.getElementById('otsuV').textContent=S.otsuT;document.getElementById('oChip').classList.remove('hidden');resizeVP();resetZoom();document.getElementById('ph').classList.add('hidden');document.getElementById('imgBadge').textContent=`${img.width}×${img.height}`;document.getElementById('imgBadge').classList.remove('hidden');setDot('I','on',`${img.width}×${img.height}`);enableBaseUI();ndot('s1','d');setTool('calibrate');setMsg(tr('Imagen cargada — iniciá la calibración.'));fondoPreparar(null,'Imagen cargada — fondo separado por color: lo que se ve a cuadritos es fondo. Iniciá la calibración.');};img.src=src;}
 function resetZoom(){if(!S.img)return;const r=vp.getBoundingClientRect();const sc=Math.min(r.width/S.img.width,r.height/S.img.height,1)*0.92;S.sc=S.isc=sc;S.tx=(r.width-S.img.width*sc)/2;S.ty=(r.height-S.img.height*sc)/2;zlbl();render();}
 function zoomBy(f,cx,cy){if(!S.img)return;cx=cx??S.vpW/2;cy=cy??S.vpH/2;const ns=Math.max(0.05,Math.min(S.sc*f,30));const rat=ns/S.sc;S.tx=cx-rat*(cx-S.tx);S.ty=cy-rat*(cy-S.ty);S.sc=ns;zlbl();render();}
 function zlbl(){document.getElementById('zl').textContent=`${Math.round(S.sc/S.isc*100)}%`;}
@@ -1417,24 +1542,24 @@ oc.addEventListener('mousedown',e=>{if(!S.img)return;const r=oc.getBoundingClien
     if(q>=0){S.excl.splice(q,1);exclUI();render();setMsg(tr('Zona quitada — la detección vuelve a mirar ahí.'));}
     else{const{ix,iy}=s2i(sx,sy);S.exclDrag={x0:ix,y0:iy,x1:ix,y1:iy};render();}}else if(S.tool==='zona'){const q=zonaHitX(sx,sy);
     if(q>=0){S.zonas.splice(q,1);zonaUI();render();setMsg(tr(S.zonas.length?'Zona de búsqueda quitada.':'Zonas de búsqueda quitadas — la detección vuelve a mirar toda la imagen.'));}
-    else{const{ix,iy}=s2i(sx,sy);S.zDrag=S.zForma==='libre'?{t:'libre',pts:[[ix,iy]]}:{t:S.zForma,x0:ix,y0:iy,x1:ix,y1:iy};render();}}else if(S.tool==='crop'){const{ix,iy}=s2i(sx,sy);S.crop={on:true,sx:ix,sy:iy,ex:ix,ey:iy,dragging:true,confirmed:false};document.getElementById('cropBar').classList.remove('v');}});
-oc.addEventListener('mousemove',e=>{if(!S.img)return;const r=oc.getBoundingClientRect();const sx=e.clientX-r.left,sy=e.clientY-r.top;S.mpos=s2i(sx,sy);if(S.tool==='pan'&&S.pan.on){S.tx=S.pan.tx+(e.clientX-S.pan.sx);S.ty=S.pan.ty+(e.clientY-S.pan.sy);}else if(S.tool==='cotas'&&S.axDrag){let{ix,iy}=S.mpos;/* El estado global de Ctrl lo pone el keydown del documento; leer además el del propio evento evita que el pegado al contorno se pierda si el foco estaba fuera del canvas cuando se apretó la tecla. */if(S.ctrl||e.ctrlKey){const q=snapBorde(S.axDrag.sh,ix,iy);ix=q.ix;iy=q.iy;}S.axDrag.sh.manAx[S.axDrag.k][S.axDrag.i]=[ix,iy];deriveCm(S.axDrag.sh);}else if(S.tool==='excluir'&&S.exclDrag){S.exclDrag.x1=S.mpos.ix;S.exclDrag.y1=S.mpos.iy;}else if(S.tool==='zona'&&S.zDrag){zonaMueve(S.mpos.ix,S.mpos.iy,S.ctrl||e.ctrlKey);}else if(S.tool==='crop'&&S.crop.dragging){const{ix,iy}=S.mpos;S.crop.ex=ix;S.crop.ey=iy;const t=S.pxPerCm?r2(Math.abs(S.crop.ex-S.crop.sx)/S.pxPerCm)+'×'+r2(Math.abs(S.crop.ey-S.crop.sy)/S.pxPerCm)+' cm':'arrastrá para seleccionar';document.getElementById('cropInfo').textContent=t;}const needsR=S.pan.on||(S.tool==='calibrate'&&S.calPts.length===1&&!S.calDone)||(S.tool==='manual'&&S.poly.length>0&&!S.polyClosed)||(S.tool==='crop'&&S.crop.dragging)||(S.tool==='cotas'&&S.axDrag)||(S.tool==='excluir'&&S.exclDrag)||(S.tool==='zona'&&S.zDrag);if(needsR)render();oc.style.cursor=S.tool==='pan'?(S.pan.on?'grabbing':'grab'):(S.tool==='cotas'?(S.axDrag?'grabbing':(axHit(sx,sy)?'grab':'default')):'crosshair');});
+    else{const{ix,iy}=s2i(sx,sy);S.zDrag=S.zForma==='libre'?{t:'libre',pts:[[ix,iy]]}:{t:S.zForma,x0:ix,y0:iy,x1:ix,y1:iy};render();}}else if(S.tool==='goma'){if(fdActivo()){const{ix,iy}=s2i(sx,sy);fdTrazoIni(ix,iy,e.shiftKey);}}else if(S.tool==='crop'){const{ix,iy}=s2i(sx,sy);S.crop={on:true,sx:ix,sy:iy,ex:ix,ey:iy,dragging:true,confirmed:false};document.getElementById('cropBar').classList.remove('v');}});
+oc.addEventListener('mousemove',e=>{if(!S.img)return;const r=oc.getBoundingClientRect();const sx=e.clientX-r.left,sy=e.clientY-r.top;S.mpos=s2i(sx,sy);S.mIn=true;if(S.tool==='goma'&&S.gDrag){fdTrazoMueve(S.mpos.ix,S.mpos.iy);}else if(S.tool==='pan'&&S.pan.on){S.tx=S.pan.tx+(e.clientX-S.pan.sx);S.ty=S.pan.ty+(e.clientY-S.pan.sy);}else if(S.tool==='cotas'&&S.axDrag){let{ix,iy}=S.mpos;/* El estado global de Ctrl lo pone el keydown del documento; leer además el del propio evento evita que el pegado al contorno se pierda si el foco estaba fuera del canvas cuando se apretó la tecla. */if(S.ctrl||e.ctrlKey){const q=snapBorde(S.axDrag.sh,ix,iy);ix=q.ix;iy=q.iy;}S.axDrag.sh.manAx[S.axDrag.k][S.axDrag.i]=[ix,iy];deriveCm(S.axDrag.sh);}else if(S.tool==='excluir'&&S.exclDrag){S.exclDrag.x1=S.mpos.ix;S.exclDrag.y1=S.mpos.iy;}else if(S.tool==='zona'&&S.zDrag){zonaMueve(S.mpos.ix,S.mpos.iy,S.ctrl||e.ctrlKey);}else if(S.tool==='crop'&&S.crop.dragging){const{ix,iy}=S.mpos;S.crop.ex=ix;S.crop.ey=iy;const t=S.pxPerCm?r2(Math.abs(S.crop.ex-S.crop.sx)/S.pxPerCm)+'×'+r2(Math.abs(S.crop.ey-S.crop.sy)/S.pxPerCm)+' cm':'arrastrá para seleccionar';document.getElementById('cropInfo').textContent=t;}const needsR=S.pan.on||(S.tool==='calibrate'&&S.calPts.length===1&&!S.calDone)||(S.tool==='manual'&&S.poly.length>0&&!S.polyClosed)||(S.tool==='crop'&&S.crop.dragging)||(S.tool==='cotas'&&S.axDrag)||(S.tool==='excluir'&&S.exclDrag)||(S.tool==='zona'&&S.zDrag)||S.tool==='goma';if(needsR)render();oc.style.cursor=S.tool==='pan'?(S.pan.on?'grabbing':'grab'):(S.tool==='cotas'?(S.axDrag?'grabbing':(axHit(sx,sy)?'grab':'default')):(S.tool==='goma'?'none':'crosshair'));});
 /* Soltar cierra el arrastre y recalcula la ficha. Durante el arrastre solo se redibuja el
    canvas: rehacer la lista de resultados en cada mousemove haría dar tirones al puntero. */
 function axDrop(){if(!S.axDrag)return;const sh=S.axDrag.sh;S.axDrag=null;deriveCm(sh);renderResults();render();setMsg(sh.id+' '+tr('— medido a mano:')+' '+sh.largo_cm+' × '+sh.ancho_cm+' '+tr('cm. El botón ↺ de la tarjeta lo devuelve a la medida calculada.'));}
-oc.addEventListener('mouseup',e=>{S.pan.on=false;axDrop();/* El arrastre termina en un evento click que el navegador dispara igual. Si acá se pasó a
+oc.addEventListener('mouseup',e=>{S.pan.on=false;axDrop();fdTrazoFin();/* El arrastre termina en un evento click que el navegador dispara igual. Si acá se pasó a
      la herramienta de calibrar, ese clic entraría como primer punto de calibración en el
      lugar donde uno soltó el recuadro: hay que tragárselo. */
   if(S.exclDrag){const z=S.exclDrag;S.exclDrag=null;S.noClick=true;exclAdd(z);render();}zonaSuelta();if(S.tool==='crop'&&S.crop.dragging){S.crop.dragging=false;const w=Math.abs(S.crop.ex-S.crop.sx),h=Math.abs(S.crop.ey-S.crop.sy);if(w>5&&h>5){S.crop.confirmed=true;document.getElementById('cropBar').classList.add('v');}else{S.crop={on:false,sx:0,sy:0,ex:0,ey:0,dragging:false,confirmed:false};}render();}});
 /* Soltar el botón cierra la zona que se estaba marcando. Salirse del lienzo también: si no,
    el arrastre quedaba vivo sin botón apretado y seguía al puntero al volver a entrar. */
 function zonaSuelta(){if(!S.zDrag)return;const z=S.zDrag;S.zDrag=null;zonaAdd(z);render();}
-oc.addEventListener('mouseleave',()=>{S.pan.on=false;axDrop();zonaSuelta();});
-oc.addEventListener('click',e=>{if(S.noClick){S.noClick=false;return;}if(!S.img||S.tool==='crop')return;const r=oc.getBoundingClientRect();let{ix,iy}=s2i(e.clientX-r.left,e.clientY-r.top);if(S.tool==='calibrate')handleCal(ix,iy);else if(S.tool==='manual')handleManClick(ix,iy);});
+oc.addEventListener('mouseleave',()=>{S.pan.on=false;axDrop();zonaSuelta();fdTrazoFin();S.mIn=false;if(S.tool==='goma')render();});
+oc.addEventListener('click',e=>{if(S.noClick){S.noClick=false;return;}if(!S.img||S.tool==='crop')return;const r=oc.getBoundingClientRect();let{ix,iy}=s2i(e.clientX-r.left,e.clientY-r.top);if(S.tool==='calibrate')handleCal(ix,iy);else if(S.tool==='manual')handleManClick(ix,iy);else if(S.tool==='gotas'&&fdActivo())fdMuestra(ix,iy);});
 oc.addEventListener('dblclick',()=>{if(S.tool!=='manual')return;const n=S.poly.length;if(n>=2){const a=S.poly[n-1],b=S.poly[n-2];if(Math.hypot(a.ix-b.ix,a.iy-b.iy)*S.sc<6)S.poly.pop();}closePoly();});
-document.addEventListener('keydown',e=>{if(e.key==='Control'){S.ctrl=true;document.getElementById('snapInd').classList.add('v');render();}if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(!S.img)return;if(e.key==='h'||e.key==='H')setTool('pan');if(e.key==='c'||e.key==='C')setTool('calibrate');if(e.key==='m'||e.key==='M')setTool('manual');if(e.key==='r'||e.key==='R')setTool('crop');if(e.key==='e'||e.key==='E')setTool('cotas');if(e.key==='x'||e.key==='X')setTool('excluir');/* Z entra a la zona de búsqueda; apretada de nuevo va rotando la forma. */if((e.key==='z'||e.key==='Z')&&!e.ctrlKey&&!e.metaKey){if(S.tool==='zona')setForma({rect:'circ',circ:'libre',libre:'rect'}[S.zForma]);else setTool('zona');}if(e.key==='Escape'){manClear();cancelCrop();setTool('pan');}if(e.key==='+'||e.key==='=')zoomBy(1.25);if(e.key==='-')zoomBy(0.8);if(e.key==='Enter'&&S.crop.confirmed)confirmCrop();});
+document.addEventListener('keydown',e=>{if(e.key==='Control'){S.ctrl=true;document.getElementById('snapInd').classList.add('v');render();}if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(!S.img)return;/* Ctrl+Z deshace el último vértice si se está trazando a mano y, si no, el último color o retoque del fondo. */if((e.key==='z'||e.key==='Z')&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(S.tool==='manual'&&S.poly.length)manUndo();else fdDeshacer();return;}if(e.key==='f'||e.key==='F')setTool('gotas');if(e.key==='g'||e.key==='G')setTool('goma');if(e.key==='['&&S.tool==='goma')setGomaTam(S.gTam/1.25);if(e.key===']'&&S.tool==='goma')setGomaTam(S.gTam*1.25);if(e.key==='h'||e.key==='H')setTool('pan');if(e.key==='c'||e.key==='C')setTool('calibrate');if(e.key==='m'||e.key==='M')setTool('manual');if(e.key==='r'||e.key==='R')setTool('crop');if(e.key==='e'||e.key==='E')setTool('cotas');if(e.key==='x'||e.key==='X')setTool('excluir');/* Z entra a la zona de búsqueda; apretada de nuevo va rotando la forma. */if((e.key==='z'||e.key==='Z')&&!e.ctrlKey&&!e.metaKey){if(S.tool==='zona')setForma({rect:'circ',circ:'libre',libre:'rect'}[S.zForma]);else setTool('zona');}if(e.key==='Escape'){manClear();cancelCrop();setTool('pan');}if(e.key==='+'||e.key==='=')zoomBy(1.25);if(e.key==='-')zoomBy(0.8);if(e.key==='Enter'&&S.crop.confirmed)confirmCrop();});
 document.addEventListener('keyup',e=>{if(e.key==='Control'){S.ctrl=false;document.getElementById('snapInd').classList.remove('v');render();}});
-function setTool(t){if(t==='manual'&&!S.pxPerCm){setMsg(tr('Calibrá la escala antes de usar la selección manual.'));return;}if(t==='cotas'&&![...S.sherds,...S.manualSherds].length){setMsg(tr('Primero detectá o trazá algún tiesto: las cotas se mueven sobre medidas ya tomadas.'));return;}S.axDrag=null;S.exclDrag=null;S.zDrag=null;S.tool=t;zonaFormaUI();const map={pan:'tbPan',calibrate:'tbCal',manual:'tbMan',crop:'tbCrop',cotas:'tbAx',excluir:'tbExcl',zona:'tbZona'};Object.values(map).forEach(id=>{const b=document.getElementById(id);if(b){b.classList.remove('on','crop-on');}});if(map[t]){const b=document.getElementById(map[t]);if(b)b.classList.add(t==='crop'?'crop-on':'on');}const msgs={pan:'',calibrate:'Calibración  ·  clic pt.1  ·  clic pt.2  ·  Ctrl = línea recta',manual:'Selección manual  ·  clic = vértice  ·  doble-clic = cerrar polígono',crop:'Recortar  ·  arrastrá para seleccionar  ·  Enter = aplicar',excluir:'Marcar la escala  ·  arrastrá para encuadrarla  ·  la × de cada zona la quita',cotas:'Mover cotas  ·  arrastrá los nodos de las puntas  ·  Ctrl = pegar al contorno',zona:{rect:'Zona de búsqueda  ·  arrastrá un rectángulo alrededor de los tiestos  ·  Z = otra forma',circ:'Zona de búsqueda  ·  arrastrá un óvalo alrededor de los tiestos  ·  Ctrl = círculo  ·  Z = otra forma',libre:'Zona de búsqueda  ·  dibujá el contorno a mano alzada, sin soltar  ·  Z = otra forma'}[S.zForma]};document.getElementById('snapInd').textContent=t==='cotas'?tr('⊕ Ctrl · pegar al contorno'):(t==='zona'?tr('⊕ Ctrl · círculo'):tr('⊕ Ctrl · línea recta'));const mb=document.getElementById('mb');mb.dataset.k=msgs[t]||'';mb.textContent=msgs[t]?tr(msgs[t]):'';mb.className='mbadge'+(t!=='pan'?' v':'')+(t==='crop'?' crop-mode':'');oc.style.cursor=t==='pan'?'grab':(t==='cotas'?'default':'crosshair');if(t!=='crop')cancelCrop();render();}
+function setTool(t){if((t==='gotas'||t==='goma')&&!fdActivo()){setMsg(tr('La gomita y el cuentagotas funcionan con el fondo por color.'));return;}fdTrazoFin();if(t==='manual'&&!S.pxPerCm){setMsg(tr('Calibrá la escala antes de usar la selección manual.'));return;}if(t==='cotas'&&![...S.sherds,...S.manualSherds].length){setMsg(tr('Primero detectá o trazá algún tiesto: las cotas se mueven sobre medidas ya tomadas.'));return;}S.axDrag=null;S.exclDrag=null;S.zDrag=null;S.tool=t;zonaFormaUI();const map={pan:'tbPan',calibrate:'tbCal',manual:'tbMan',crop:'tbCrop',cotas:'tbAx',excluir:'tbExcl',zona:'tbZona',gotas:'tbGotas',goma:'tbGoma'};Object.values(map).forEach(id=>{const b=document.getElementById(id);if(b){b.classList.remove('on','crop-on');}});if(map[t]){const b=document.getElementById(map[t]);if(b)b.classList.add(t==='crop'?'crop-on':'on');}const msgs={gotas:'Cuentagotas  ·  clic en el fondo o en la sombra que quedó pegada  ·  Ctrl+Z = deshacer',goma:S.gModo===2?'Gomita  ·  arrastrá para devolver  ·  Mayús = borrar  ·  [ ] = tamaño  ·  Ctrl+Z = deshacer':'Gomita  ·  arrastrá para borrar  ·  Mayús = devolver  ·  [ ] = tamaño  ·  Ctrl+Z = deshacer',pan:'',calibrate:'Calibración  ·  clic pt.1  ·  clic pt.2  ·  Ctrl = línea recta',manual:'Selección manual  ·  clic = vértice  ·  doble-clic = cerrar polígono',crop:'Recortar  ·  arrastrá para seleccionar  ·  Enter = aplicar',excluir:'Marcar la escala  ·  arrastrá para encuadrarla  ·  la × de cada zona la quita',cotas:'Mover cotas  ·  arrastrá los nodos de las puntas  ·  Ctrl = pegar al contorno',zona:{rect:'Zona de búsqueda  ·  arrastrá un rectángulo alrededor de los tiestos  ·  Z = otra forma',circ:'Zona de búsqueda  ·  arrastrá un óvalo alrededor de los tiestos  ·  Ctrl = círculo  ·  Z = otra forma',libre:'Zona de búsqueda  ·  dibujá el contorno a mano alzada, sin soltar  ·  Z = otra forma'}[S.zForma]};document.getElementById('snapInd').textContent=t==='cotas'?tr('⊕ Ctrl · pegar al contorno'):(t==='zona'?tr('⊕ Ctrl · círculo'):tr('⊕ Ctrl · línea recta'));const mb=document.getElementById('mb');mb.dataset.k=msgs[t]||'';mb.textContent=msgs[t]?tr(msgs[t]):'';mb.className='mbadge'+(t!=='pan'?' v':'')+(t==='crop'?' crop-mode':'');document.getElementById('gForm').classList.toggle('v',t==='goma');oc.style.cursor=t==='pan'?'grab':(t==='cotas'?'default':(t==='goma'?'none':'crosshair'));if(t!=='crop')cancelCrop();render();}
 function handleCal(ix,iy){if(S.calDone){S.prevPpc=S.pxPerCm||S.prevPpc;S.calPts=[];S.calDone=false;S.pxPerCm=null;document.getElementById('calRes').classList.add('hidden');ndot('s2','p');setDot('C','',tr('Recalibrando…'));document.getElementById('calInfo').textContent='Recalibrando — marcá los dos puntos de nuevo.';}if(S.ctrl&&S.calPts.length===1){const sn=snapAx(S.calPts[0],{ix,iy});ix=sn.ix;iy=sn.iy;}S.calPts.push({ix,iy});if(S.calPts.length===2)finishCal();render();}
 /* Cada tiesto guarda sus métricas crudas en píxeles (s.px) y los centímetros se
    derivan de S.pxPerCm. Recalibrar re-deriva desde el original en vez de reescalar
@@ -1580,12 +1705,14 @@ function ordenLectura(arr){
 /* Red de seguridad: si la detección falla por lo que sea (memoria, una imagen enorme), el
    cartel de «procesando» no puede quedar colgado tapando la pantalla. */
 async function detectAuto(){try{await detectar();}catch(e){hideProc();console.error(e);setMsg(tr('⚠ La detección no pudo terminar — probá con otro umbral o recortando la imagen.'));}}
-async function detectar(){if(!S.pxPerCm)return;showProc('Aplicando pre-procesamiento…');await delay(30);const blurR=parseInt(document.getElementById('blurS').value);const closeR=parseInt(document.getElementById('closeS').value);const thr=parseInt(document.getElementById('thrS').value);const bg=document.getElementById('bgMode').value;const minAPx=parseFloat(document.getElementById('minArea').value)*S.pxPerCm*S.pxPerCm;const w=pc.width,h=pc.height;let gray=S.grayCache;if(blurR>0)gray=boxBlur(gray,w,h,blurR);let bin=binarize(gray,thr,bg);/* Zonas de búsqueda: lo de afuera se borra ANTES del cierre y del relleno de agujeros, no
+async function detectar(){if(!S.pxPerCm)return;if(document.getElementById('bgMode').value==='color'&&!S.fondo){await fondoPreparar();if(!S.fondo)return;}showProc('Aplicando pre-procesamiento…');await delay(30);const blurR=parseInt(document.getElementById('blurS').value);const closeR=parseInt(document.getElementById('closeS').value);const thr=parseInt(document.getElementById('thrS').value);const bg=document.getElementById('bgMode').value;const minAPx=parseFloat(document.getElementById('minArea').value)*S.pxPerCm*S.pxPerCm;const w=pc.width,h=pc.height;let bin=binSeparar(w,h,blurR,thr,bg);/* Zonas de búsqueda: lo de afuera se borra ANTES del cierre y del relleno de agujeros, no
    al final. Así una sombra o un borde oscuro de afuera no llega a puentearse con un tiesto
    de adentro, ni a encerrar la zona y hacer que el relleno la tome entera. Un tiesto que
    está bien adentro mide exactamente lo mismo que sin zona. Después del relleno se recorta
    otra vez, porque el cierre puede asomar un píxel por fuera del borde. */
-  const zm=zonaMask(w,h),bin0=bin;if(zm)bin=zonaRecorta(bin,zm);if(closeR>0){updProc('Cierre morfológico…');await delay(20);bin=morphClose(bin,w,h,closeR);}updProc('Rellenando agujeros…');await delay(20);bin=fillHoles(bin,w,h);if(zm)bin=zonaRecorta(bin,zm);updProc('Detectando componentes…');await delay(20);const labels=new Int32Array(w*h);let nl=1;const comps={};let tapados=0;const cortados=new Set();for(let i=0;i<w*h;i++)if(bin[i]&&!labels[i]){const px=floodFill(bin,labels,w,h,i,nl);if(px.length>=minAPx){if(exclTapa(px,w))tapados++;else{comps[nl]=px;if(zm&&zonaCorta(px,w,h,bin0,zm))cortados.add(px);}}nl++;}updProc('Calculando métricas…');await delay(20);/* Prefijo fijo: los tiestos son T-01, T-02… El código de registro se sacó en v1.3 —
+  const zm=zonaMask(w,h),bin0=bin;if(zm)bin=zonaRecorta(bin,zm);if(closeR>0){updProc('Cierre morfológico…');await delay(20);bin=bg==='color'?cierreSinUnir(bin,w,h,closeR):morphClose(bin,w,h,closeR);}/* La gomita manda: va después del cierre —que podría volver a soldar un corte angosto— y
+   otra vez después del relleno, que no tiene que tapar lo que se borró a mano. */
+  if(bg==='color')fdGomaAplica(S.fondo,bin);updProc('Rellenando agujeros…');await delay(20);bin=fillHoles(bin,w,h);if(bg==='color')fdGomaAplica(S.fondo,bin);if(zm)bin=zonaRecorta(bin,zm);updProc('Detectando componentes…');await delay(20);const labels=new Int32Array(w*h);let nl=1;const comps={};let tapados=0;const cortados=new Set();for(let i=0;i<w*h;i++)if(bin[i]&&!labels[i]){const px=floodFill(bin,labels,w,h,i,nl);if(px.length>=minAPx){if(exclTapa(px,w))tapados++;else{comps[nl]=px;if(zm&&zonaCorta(px,w,h,bin0,zm))cortados.add(px);}}nl++;}updProc('Calculando métricas…');await delay(20);/* Prefijo fijo: los tiestos son T-01, T-02… El código de registro se sacó en v1.3 —
    solo se aplicaba en el instante de detectar, así que escribirlo después no renombraba
    nada y no hacía más que confundir. El lote se identifica por el nombre del archivo. */
   const code='T';const medidos=[];for(const[k,px] of Object.entries(comps)){const lbl=+k;const m=computeMetrics(px,w,{has:p=>labels[p]===lbl,size:px.length});if(m){if(cortados.has(px))m.zcorte=true;medidos.push(m);}}
@@ -1593,26 +1720,313 @@ async function detectar(){if(!S.pxPerCm)return;showProc('Aplicando pre-procesami
      la pieza en la foto, no del orden en que el barrido de píxeles la encontró. */
   S.sherds=ordenLectura(medidos).map((m,i)=>({id:`${code}-${String(i+1).padStart(2,'0')}`,_k:++S.seq,type:'auto',color:COLS[i%COLS.length],...m}));hideProc();renderResults();render();setDot('D','on',`${S.sherds.length} auto + ${S.manualSherds.length} manual`);ndot('s3','d');enableExport();document.getElementById('btnClearAll').disabled=false;setMsg(`${S.sherds.length} ${tr('tiesto(s) detectado(s).')}`+(tapados?` ${tapados} ${tr('descartado(s) por zona excluida.')}`:'')+(zm?' '+tr(S.zonas.length>1?'Se buscó solo en las zonas marcadas.':'Se buscó solo en la zona marcada.'):'')+(S.sherds.some(s=>s.zcorte)?` ⚠ ${S.sherds.filter(s=>s.zcorte).map(s=>s.id).join(', ')} ${tr('— el borde de la zona le pasa por encima: revisalo.')}`:''));}
 function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+/* Lo que es pieza antes del cierre y del relleno: por color (v1.5) o por brillo (hasta v1.4). */
+function binSeparar(w,h,blurR,thr,bg){if(bg==='color'){const F=S.fondo;if(F.bR!==blurR){fdCalcular(F,false);fdUI();}return fdBin(F);}let gray=S.grayCache;if(blurR>0)gray=boxBlur(gray,w,h,blurR);return binarize(gray,thr,bg);}
+/* ─── FONDO POR COLOR (v1.5) ──────────────────────────────────────────────
+   Pedido del usuario: que alcance con poner la foto —con un fondo más o menos liso— y que el
+   programa saque el fondo solo, sin pasarla antes por otro programa (lo hacía con una IA que
+   redibujaba la imagen y le cambiaba la escala). Hasta v1.4 se separaba por BRILLO, gris
+   contra un umbral: un fondo de color —la tela azul de Balcosna— o una sombra lo confundían.
+   Calibrado contra fotos reales suyas (tela azul de 2005; tela beige con escala IFRAO):
+   1. El fondo es el color que más se repite (moda en Lab, de a 4 unidades). Sobre ~60 000
+      píxeles se le ajusta una SUPERFICIE CÚBICA por canal (L, a, b) con descarte iterativo
+      de lo que no es fondo: así sigue la caída de luz hacia las esquinas, que con un color
+      único quedaba como "tiesto" en los bordes de la foto.
+   2. Distancia de cada píxel a SU fondo local, en Lab con la luminosidad pesando 0.55: un
+      fondo apenas más claro u oscuro cuenta menos que un cambio de color.
+   3. Tolerancia automática: piso de ruido del fondo (mediana + 5 MAD) y desde ahí el VALLE
+      del histograma, hasta 2.5 veces ese piso. La altura del histograma en un valor es
+      cuánto cambia el área si la tolerancia se corre a ese valor: en el valle la medida es
+      la que menos depende de dónde se corte.
+   4. Borde a mitad de camino: un píxel es pieza si se aparta del fondo más que la
+      tolerancia Y más que la mitad del máximo de su vecindario. Es el 50 % del degradado
+      —lo mismo que cumple Otsu en un fondo parejo—: en la imagen de prueba el rectángulo da
+      73 560 px² contra 73 568 de v1.4 (con la tolerancia sola, 74 532: +1.5 %). En fotos
+      reales deja afuera la sombra pegada al tiesto y separó dos piezas que la sombra unía.
+   5. Cuentagotas: cada color sumado es un SEGMENTO en Lab desde el fondo local hasta ese
+      color, no un punto: entran también los medios tonos de la penumbra.
+   6. Gomita: los trazos se guardan como geometría —se rehacen para deshacer y se corren
+      con el recorte— y mandan sobre todo lo demás, antes y después del relleno de agujeros.
+   La distancia se guarda en un byte, ×4 (cuartos de unidad Lab, tope 63.75). La vista sin
+   fondo comparte el búfer de S.rgba: su canal alfa no lo lee nadie más. */
+const FD_WL=0.55,FD_ESC=4;
+const FD_LIN=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;FD_LIN[i]=c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);}
+const FD_FN=8192,FD_F=new Float32Array(FD_FN+2);for(let i=0;i<=FD_FN+1;i++){const t=i*1.1/FD_FN;FD_F[i]=t>0.008856?Math.cbrt(t):7.787*t+16/116;}
+const FD_LAB=new Float32Array(3);
+/* sRGB → CIELab (D65). La raíz cúbica sale de una tabla con interpolación: el error queda
+   en millonésimas, y una foto de 24 MP se convierte en una fracción de segundo. */
+function fdLab(r,g,b){const R=FD_LIN[r],G=FD_LIN[g],B=FD_LIN[b],k=FD_FN/1.1;
+  const x=(0.4124564*R+0.3575761*G+0.1804375*B)/0.95047*k,y=(0.2126729*R+0.7151522*G+0.0721750*B)*k,z=(0.0193339*R+0.1191920*G+0.9503041*B)/1.08883*k;
+  let i=x|0;const fx=FD_F[i]+(FD_F[i+1]-FD_F[i])*(x-i);i=y|0;const fy=FD_F[i]+(FD_F[i+1]-FD_F[i])*(y-i);i=z|0;const fz=FD_F[i]+(FD_F[i+1]-FD_F[i])*(z-i);
+  FD_LAB[0]=116*fy-16;FD_LAB[1]=500*(fx-fy);FD_LAB[2]=200*(fy-fz);return FD_LAB;}
+function fdTerminos(X,Y,m){m[0]=1;m[1]=X;m[2]=Y;m[3]=X*X;m[4]=X*Y;m[5]=Y*Y;m[6]=X*X*X;m[7]=X*X*Y;m[8]=X*Y*Y;m[9]=Y*Y*Y;}
+/* Gauss con pivoteo parcial: A (n×n) · X = B (n×k). Devuelve null si el sistema es singular. */
+function fdResolver(A,B,n,k){
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r*n+c])>Math.abs(A[p*n+c]))p=r;if(Math.abs(A[p*n+c])<1e-12)return null;
+    if(p!==c){for(let j=0;j<n;j++){const t=A[c*n+j];A[c*n+j]=A[p*n+j];A[p*n+j]=t;}for(let j=0;j<k;j++){const t=B[c*k+j];B[c*k+j]=B[p*k+j];B[p*k+j]=t;}}
+    for(let r=c+1;r<n;r++){const f=A[r*n+c]/A[c*n+c];if(!f)continue;for(let j=c;j<n;j++)A[r*n+j]-=f*A[c*n+j];for(let j=0;j<k;j++)B[r*k+j]-=f*B[c*k+j];}}
+  const X=new Float64Array(n*k);for(let r=n-1;r>=0;r--)for(let j=0;j<k;j++){let s=B[r*k+j];for(let c=r+1;c<n;c++)s-=A[r*n+c]*X[c*k+j];X[r*k+j]=s/A[r*n+r];}return X;}
+function fdMediana(a,n){if(!n)return 0;const b=a.slice(0,n).sort();return n%2?b[n>>1]:(b[n/2-1]+b[n/2])/2;}
+/* Color del fondo y cómo varía en la foto. Devuelve los 30 coeficientes de la superficie
+   (coef[término·3 + canal]), el color de la moda para la muestrita y el piso de ruido. */
+function fdAjuste(){
+  const w=pc.width,h=pc.height,d=S.rgba,paso=Math.max(1,Math.floor(Math.sqrt(w*h/60000)));
+  const M=Math.ceil(w/paso)*Math.ceil(h/paso),L=new Float32Array(M),A=new Float32Array(M),B=new Float32Array(M),XX=new Float32Array(M),YY=new Float32Array(M),RGB=new Uint8Array(M*3);
+  let n=0;const o=paso>>1;
+  for(let y=o;y<h;y+=paso)for(let x=o;x<w;x+=paso){const i=(y*w+x)*4,l=fdLab(d[i],d[i+1],d[i+2]);L[n]=l[0];A[n]=l[1];B[n]=l[2];XX[n]=x/w-0.5;YY[n]=y/h-0.5;RGB[n*3]=d[i];RGB[n*3+1]=d[i+1];RGB[n*3+2]=d[i+2];n++;}
+  const llave=j=>(Math.floor(L[j]/4)*80+Math.floor((A[j]+160)/4))*80+Math.floor((B[j]+160)/4);
+  const cnt=new Map();let best=-1,bk=0;for(let j=0;j<n;j++){const k=llave(j),c=(cnt.get(k)||0)+1;cnt.set(k,c);if(c>best){best=c;bk=k;}}
+  const c0=[0,0,0],rgb=[0,0,0];let m=0;for(let j=0;j<n;j++)if(llave(j)===bk){c0[0]+=L[j];c0[1]+=A[j];c0[2]+=B[j];rgb[0]+=RGB[j*3];rgb[1]+=RGB[j*3+1];rgb[2]+=RGB[j*3+2];m++;}
+  const coef=new Float64Array(30);for(let c=0;c<3;c++){c0[c]/=m;coef[c]=c0[c];rgb[c]=Math.round(rgb[c]/m);}
+  const bL=new Float32Array(n).fill(c0[0]),bA=new Float32Array(n).fill(c0[1]),bB=new Float32Array(n).fill(c0[2]),dd=new Float32Array(n),tmp=new Float32Array(n),tm=new Float64Array(10);
+  const dist=()=>{for(let j=0;j<n;j++){const a=FD_WL*(L[j]-bL[j]),b=A[j]-bA[j],c=B[j]-bB[j];dd[j]=Math.sqrt(a*a+b*b+c*c);}};
+  const robusto=thr=>{let k=0;for(let j=0;j<n;j++)if(dd[j]<thr)tmp[k++]=dd[j];if(k<30)return null;const med=fdMediana(tmp,k);for(let j=0;j<k;j++)tmp[j]=Math.abs(tmp[j]-med);return{med,sig:1.4826*fdMediana(tmp,k)};};
+  /* El umbral de los inliers arranca en 12 y después se acota entre 6 y 15: si se lo deja
+     crecer, los tiestos parecidos al fondo entran al ajuste, lo ensucian y diverge. */
+  let thr=12;dist();
+  for(let it=0;it<5;it++){
+    const ATA=new Float64Array(100),ATB=new Float64Array(30);let k=0;
+    for(let j=0;j<n;j++){if(dd[j]>=thr)continue;fdTerminos(XX[j],YY[j],tm);k++;for(let p=0;p<10;p++){const tp=tm[p];for(let q=p;q<10;q++)ATA[p*10+q]+=tp*tm[q];ATB[p*3]+=tp*L[j];ATB[p*3+1]+=tp*A[j];ATB[p*3+2]+=tp*B[j];}}
+    if(k<60)break;
+    for(let p=0;p<10;p++)for(let q=0;q<p;q++)ATA[p*10+q]=ATA[q*10+p];
+    const X=fdResolver(ATA,ATB,10,3);if(!X)break;coef.set(X);
+    for(let j=0;j<n;j++){fdTerminos(XX[j],YY[j],tm);let l=0,a=0,b=0;for(let p=0;p<10;p++){l+=X[p*3]*tm[p];a+=X[p*3+1]*tm[p];b+=X[p*3+2]*tm[p];}bL[j]=l;bA[j]=a;bB[j]=b;}
+    dist();const r=robusto(thr);if(!r)break;thr=Math.min(15,Math.max(r.med+3*r.sig,6));}
+  const r=robusto(thr)||{med:2,sig:1};
+  return{coef,rgb,t0:r.med+5*r.sig};}
+/* Distancia de cada píxel a su fondo local —y a los segmentos de los colores sumados—. */
+function fdDistancias(F){
+  const w=F.w,h=F.h,d=S.rgba,out=F.dist||(F.dist=new Uint8Array(w*h)),c=F.coef;
+  const ms=F.muestras.map(m=>[FD_WL*m.L,m.a,m.b]),nm=ms.length;
+  for(let y=0;y<h;y++){const Y=y/h-0.5,Y2=Y*Y,Y3=Y2*Y,o=y*w;
+    /* La superficie, fila por fila, queda como una cúbica en X por canal (Horner). */
+    const l0=c[0]+c[6]*Y+c[15]*Y2+c[27]*Y3,l1=c[3]+c[12]*Y+c[24]*Y2,l2=c[9]+c[21]*Y,l3=c[18];
+    const a0=c[1]+c[7]*Y+c[16]*Y2+c[28]*Y3,a1=c[4]+c[13]*Y+c[25]*Y2,a2=c[10]+c[22]*Y,a3=c[19];
+    const b0=c[2]+c[8]*Y+c[17]*Y2+c[29]*Y3,b1=c[5]+c[14]*Y+c[26]*Y2,b2=c[11]+c[23]*Y,b3=c[20];
+    for(let x=0;x<w;x++){const X=x/w-0.5,i=(o+x)*4,l=fdLab(d[i],d[i+1],d[i+2]);
+      const fL=FD_WL*(((l3*X+l2)*X+l1)*X+l0),fa=((a3*X+a2)*X+a1)*X+a0,fb=((b3*X+b2)*X+b1)*X+b0;
+      const dl=FD_WL*l[0]-fL,da=l[1]-fa,db=l[2]-fb;let d2=dl*dl+da*da+db*db;
+      for(let s=0;s<nm;s++){const q=ms[s],ux=q[0]-fL,uy=q[1]-fa,uz=q[2]-fb,uu=ux*ux+uy*uy+uz*uz;let t=uu>1e-9?(dl*ux+da*uy+db*uz)/uu:0;t=t<0?0:(t>1?1:t);
+        const ex=dl-t*ux,ey=da-t*uy,ez=db-t*uz,e2=ex*ex+ey*ey+ez*ez;if(e2<d2)d2=e2;}
+      const v=Math.sqrt(d2)*FD_ESC+0.5;out[o+x]=v>255?255:v;}}
+  return out;}
+/* Promedio de caja sobre un byte, con los bordes repetidos (igual que boxBlur). La pasada
+   vertical lleva una suma por columna y avanza fila por fila. */
+function fdBlur(src,w,h,r,dst){if(r<=0){dst.set(src);return dst;}const tmp=new Uint8Array(src.length),dd=2*r+1,cs=new Int32Array(w);
+  for(let y=0;y<h;y++){const o=y*w;let s=src[o]*(r+1);for(let x=1;x<=r;x++)s+=src[o+Math.min(x,w-1)];tmp[o]=(s/dd+0.5)|0;for(let x=1;x<w;x++){s+=src[o+Math.min(x+r,w-1)]-src[o+Math.max(x-r-1,0)];tmp[o+x]=(s/dd+0.5)|0;}}
+  for(let x=0;x<w;x++)cs[x]=tmp[x]*(r+1);for(let yy=1;yy<=r;yy++){const o=Math.min(yy,h-1)*w;for(let x=0;x<w;x++)cs[x]+=tmp[o+x];}
+  for(let x=0;x<w;x++)dst[x]=(cs[x]/dd+0.5)|0;
+  for(let y=1;y<h;y++){const ai=Math.min(y+r,h-1)*w,qi=Math.max(y-r-1,0)*w,o=y*w;for(let x=0;x<w;x++){cs[x]+=tmp[ai+x]-tmp[qi+x];dst[o+x]=(cs[x]/dd+0.5)|0;}}
+  return dst;}
+/* Máximo (o mínimo) en un cuadrado de lado 2r+1 con la ventana recortada en los bordes
+   —igual que dilate()/erode(), que es contra lo que se verificó—, para cualquier arreglo
+   tipado. Algoritmo de van Herk / Gil-Werman: unas tres comparaciones por píxel sin
+   importar r. Las dos pasadas recorren la memoria fila por fila; la vertical también, por
+   bloques de 2r+1 filas, porque bajar por columnas en una foto de 27 MP la hacía 5 veces
+   más lenta. Repetir el borde equivale a recortar la ventana: no agrega valores nuevos. */
+function fdFiltro(src,w,h,r,max,dst){if(r<=0){if(dst!==src)dst.set(src);return dst;}
+  const C=src.constructor,k=2*r+1,tmp=new C(src.length),n=w+2*r,a=new C(n),g=new C(n),hh=new C(n);
+  for(let y=0;y<h;y++){const o=y*w;a.fill(src[o],0,r);a.set(src.subarray(o,o+w),r);a.fill(src[o+w-1],r+w,n);
+    for(let b0=0;b0<n;b0+=k){const b1=Math.min(b0+k,n)-1;let m=a[b0];g[b0]=m;
+      if(max){for(let i=b0+1;i<=b1;i++){const v=a[i];if(v>m)m=v;g[i]=m;}m=a[b1];hh[b1]=m;for(let i=b1-1;i>=b0;i--){const v=a[i];if(v>m)m=v;hh[i]=m;}}
+      else{for(let i=b0+1;i<=b1;i++){const v=a[i];if(v<m)m=v;g[i]=m;}m=a[b1];hh[b1]=m;for(let i=b1-1;i>=b0;i--){const v=a[i];if(v<m)m=v;hh[i]=m;}}}
+    if(max){for(let x=0;x<w;x++){const p=hh[x],q=g[x+k-1];tmp[o+x]=p>q?p:q;}}else{for(let x=0;x<w;x++){const p=hh[x],q=g[x+k-1];tmp[o+x]=p<q?p:q;}}}
+  const P=h+2*r,G0=new C(k*w),G1=new C(k*w),H=new C(k*w),fila=i=>(i<r?0:(i-r>=h?h-1:i-r))*w;
+  const calcG=(G,bl)=>{for(let j=0;j<k;j++){const i=bl*k+j;if(i>=P)break;const so=fila(i),go=j*w;
+    if(j===0){G.set(tmp.subarray(so,so+w),0);continue;}const po=go-w;
+    if(max){for(let x=0;x<w;x++){const v=tmp[so+x],q=G[po+x];G[go+x]=v>q?v:q;}}else{for(let x=0;x<w;x++){const v=tmp[so+x],q=G[po+x];G[go+x]=v<q?v:q;}}}};
+  const calcH=bl=>{const i0=bl*k,iE=Math.min(i0+k-1,P-1);for(let i=iE;i>=i0;i--){const so=fila(i),ho=(i-i0)*w;
+    if(i===iE){H.set(tmp.subarray(so,so+w),ho);continue;}const no=ho+w;
+    if(max){for(let x=0;x<w;x++){const v=tmp[so+x],q=H[no+x];H[ho+x]=v>q?v:q;}}else{for(let x=0;x<w;x++){const v=tmp[so+x],q=H[no+x];H[ho+x]=v<q?v:q;}}}};
+  let Gc=G0,Gn=G1;calcG(Gc,0);
+  for(let bl=0;bl*k<h;bl++){calcH(bl);calcG(Gn,bl+1);
+    for(let j=0;j<k;j++){const y=bl*k+j;if(y>=h)break;const ho=j*w,GG=j===0?Gc:Gn,go=j===0?(k-1)*w:(j-1)*w,o=y*w;
+      if(max){for(let x=0;x<w;x++){const p=H[ho+x],q=GG[go+x];dst[o+x]=p>q?p:q;}}else{for(let x=0;x<w;x++){const p=H[ho+x],q=GG[go+x];dst[o+x]=p<q?p:q;}}}
+    const t=Gc;Gc=Gn;Gn=t;}
+  return dst;}
+/* Mitad del máximo del vecindario: el umbral de "mitad de camino" de cada píxel. */
+function fdMitad(src,w,h,rho,dst){fdFiltro(src,w,h,rho,true,dst);for(let i=0;i<dst.length;i++)dst[i]>>=1;return dst;}
+/* Tramos de fila (pixeles seguidos con el mismo valor v) unidos con los de la fila de arriba
+   que se les superponen: componentes 4-conexos. Recorrer tramos en vez de pixeles hace que
+   una pieza grande cueste lo que su borde, no lo que su área. Devuelve los tramos (fila,
+   desde, hasta) y la raíz de cada uno. */
+function fdTramos(b,w,h,v){const ty=[],t0=[],t1=[],par=[];let ini=0,fin=0;
+  const raiz=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;};
+  for(let y=0;y<h;y++){const o=y*w;let x=0;const pi=ini,pf=fin;ini=t0.length;let j=pi;
+    while(x<w){if((b[o+x]?1:0)!==v){x++;continue;}const x0=x;while(x<w&&(b[o+x]?1:0)===v)x++;const x1=x-1,id=t0.length;ty.push(y);t0.push(x0);t1.push(x1);par.push(id);
+      while(j<pf&&t1[j]<x0)j++;for(let k=j;k<pf&&t0[k]<=x1;k++){const ra=raiz(k),rb=raiz(id);if(ra!==rb){if(ra<rb)par[rb]=ra;else par[ra]=rb;}}}
+    fin=t0.length;}
+  for(let i=0;i<par.length;i++)par[i]=raiz(i);return{ty,t0,t1,par};}
+/* Componentes 4-conexos numerados de corrido desde 1 (en 16 bits si alcanza). */
+function fdEtiquetas(b,w,h){const N=w*h,T=fdTramos(b,w,h,1),n=T.par.length,id=new Int32Array(n);let k=0;
+  for(let i=0;i<n;i++){const r=T.par[i];if(r===i)id[i]=++k;}
+  const out=k<65535?new Uint16Array(N):new Int32Array(N);
+  for(let i=0;i<n;i++){const o=T.ty[i]*w;out.fill(id[T.par[i]],o+T.t0[i],o+T.t1[i]+1);}return out;}
+/* Cierre que NO une piezas distintas (v1.5, solo para el fondo por color). Un cierre común
+   de radio 2 soldaba dos tiestos que se tocaban en una punta —en la vista se veían
+   separados y se medían como uno—, y sacarlo no era opción: limpia el serrucho del borde y
+   baja el perímetro ~1 %, que es lo que lo deja comparable con el método por brillo.
+   Cada pixel se dilata solo si en su ventana de radio r+1 hay UNA sola pieza (el +1 impide
+   que dos dilataciones queden pegadas sin pisarse); después se erosiona, y se le suma lo
+   original para que el cierre nunca quite nada. Donde no hay contacto da lo mismo que
+   morphClose.
+   Para que sea rápido en fotos grandes, la dilatación y la erosión se hacen sobre bits (32
+   pixeles por número) y las piezas se comparan solo en la franja del borde: una ventana
+   que cae entera adentro de lo marcado es un cuadrado lleno, o sea una sola pieza. Si el
+   borde es casi toda la imagen (una máscara muy ruidosa) se usa el filtro común, que da lo
+   mismo. Se escribe en out, que puede ser el mismo b. */
+function fdBits(b,w,h,W){const B=new Int32Array(W*h);for(let y=0;y<h;y++){const o=y*w,q=y*W;for(let x=0;x<w;x++)if(b[o+x])B[q+(x>>5)]|=1<<(x&31);}return B;}
+function fdBitsNo(B,W,h,ult){const C=new Int32Array(B.length);for(let y=0;y<h;y++){const q=y*W;for(let k=0;k<W;k++)C[q+k]=~B[q+k];C[q+W-1]&=ult;}return C;}
+/* Dilatación de radio r sobre bits, con la ventana recortada en los bordes (afuera no hay nada). */
+function fdBitsDil(B,W,h,r,ult){const H=new Int32Array(B.length),fila=new Int32Array(W),aux=new Int32Array(W);
+  for(let y=0;y<h;y++){const q=y*W;for(let k=0;k<W;k++)fila[k]=B[q+k];
+    for(let t=0;t<r;t++){for(let k=0;k<W;k++){const v=fila[k];aux[k]=v|(v<<1)|(v>>>1)|(k?fila[k-1]>>>31:0)|(k<W-1?fila[k+1]<<31:0);}aux[W-1]&=ult;fila.set(aux);}
+    H.set(fila,q);}
+  const D=new Int32Array(B.length);
+  for(let y=0;y<h;y++){const q=y*W,y0=Math.max(0,y-r),y1=Math.min(h-1,y+r);for(let yy=y0;yy<=y1;yy++){const p=yy*W;for(let k=0;k<W;k++)D[q+k]|=H[p+k];}}
+  return D;}
+function cierreSinUnir(b,w,h,r,out){const N=w*h;out=out||new Uint8Array(N);if(r<=0){if(out!==b)out.set(b);return out;}
+  const R=r+1,W=(w+31)>>>5,ult=(w&31)?(((1<<(w&31))-1)|0):-1,B=fdBits(b,w,h,W),D=fdBitsDil(B,W,h,r,ult),Z=fdBitsDil(fdBitsNo(B,W,h,ult),W,h,R,ult),lab=fdEtiquetas(b,w,h);
+  let borde=0;for(let i=0;i<D.length;i++){let c=D[i]&Z[i];while(c){c&=c-1;borde++;}}
+  if(borde>N/4){const mx=fdFiltro(lab,w,h,R,true,new lab.constructor(N)),tope=lab.constructor===Uint16Array?65535:0x7fffffff;
+    for(let i=0;i<N;i++)if(!lab[i])lab[i]=tope;const mn=fdFiltro(lab,w,h,R,false,lab);
+    for(let y=0;y<h;y++){const o=y*w,q=y*W;for(let x=0;x<w;x++)if(mx[o+x]!==mn[o+x])D[q+(x>>5)]&=~(1<<(x&31));}}
+  else for(let y=0;y<h;y++){const q=y*W,y0=Math.max(0,y-R),y1=Math.min(h-1,y+R);
+    for(let k=0;k<W;k++){let c=D[q+k]&Z[q+k];
+      while(c){const bit=31-Math.clz32(c&-c);c&=c-1;const x=(k<<5)+bit,x0=Math.max(0,x-R),x1=Math.min(w-1,x+R);let l=0,dos=false;
+        for(let yy=y0;yy<=y1&&!dos;yy++){const o=yy*w;for(let xx=x0;xx<=x1;xx++){const v=lab[o+xx];if(v){if(!l)l=v;else if(v!==l){dos=true;break;}}}}
+        if(dos)D[q+k]&=~(1<<bit);}}}
+  const E=fdBitsDil(fdBitsNo(D,W,h,ult),W,h,r,ult);
+  for(let y=0;y<h;y++){const o=y*w,q=y*W;for(let x=0;x<w;x++)out[o+x]=b[o+x]||!((E[q+(x>>5)]>>>(x&31))&1)?1:0;}
+  return out;}
+/* Tolerancia automática: el valle del histograma entre el piso de ruido y 2.5 veces ese piso. */
+function fdTolCalc(F){const H=new Float64Array(256),dB=F.distB;for(let i=0;i<dB.length;i++)H[dB[i]]++;
+  const t0=Math.max(3,F.t0),i0=Math.min(255,Math.round(t0*FD_ESC)),i1=Math.min(255,Math.round(Math.max(2.5*t0,8)*FD_ESC));
+  let iv=i0,bv=Infinity;for(let i=i0;i<=i1;i++){let s=0;for(let k=-2;k<=2;k++){const j=i+k;if(j>=0&&j<256)s+=H[j];}if(s<bv){bv=s;iv=i;}}
+  return Math.min(40,Math.max(1,iv/FD_ESC));}
+/* Relleno de agujeros (4-conexo, como fillHoles): los tramos de fondo que no llegan al borde
+   de la imagen pasan a ser pieza. En el lugar y por tramos, porque la vista se rehace con
+   cada movimiento de la tolerancia. */
+function fdRellenar(b,w,h){const T=fdTramos(b,w,h,0),n=T.par.length,borde=new Uint8Array(n);
+  for(let i=0;i<n;i++)if(T.ty[i]===0||T.ty[i]===h-1||T.t0[i]===0||T.t1[i]===w-1)borde[T.par[i]]=1;
+  for(let i=0;i<n;i++)if(!borde[T.par[i]]){const o=T.ty[i]*w;b.fill(1,o+T.t0[i],o+T.t1[i]+1);}return b;}
+/* Lo que es pieza antes de rellenar: aparta del fondo más que la tolerancia y más que la
+   mitad del máximo del vecindario; la gomita manda por encima. */
+function fdBin(F,out){const N=F.w*F.h,b=out||new Uint8Array(N),dB=F.distB,mh=F.mxH,g=F.goma,T=Math.round(F.tol*FD_ESC);
+  for(let i=0;i<N;i++){const gi=g[i];b[i]=gi?(gi===2?1:0):(dB[i]>T&&dB[i]>mh[i]?1:0);}return b;}
+function fdGomaAplica(F,b){if(!F.trazos.length)return b;const g=F.goma;for(let i=0;i<b.length;i++){const gi=g[i];if(gi)b[i]=gi===2?1:0;}return b;}
+/* La máscara de la vista es la misma que va a medir la detección —salvo las zonas de
+   búsqueda—: umbral, cierre sin unir, gomita, relleno y gomita otra vez. Lo que se ve
+   separado se mide separado. */
+function fdMascara(F){const N=F.w*F.h,closeR=parseInt(document.getElementById('closeS').value)||0;let m=fdBin(F,F.mask||(F.mask=new Uint8Array(N)));
+  if(closeR>0)cierreSinUnir(m,F.w,F.h,closeR,m);fdGomaAplica(F,m);fdRellenar(m,F.w,F.h);return fdGomaAplica(F,m);}
+function fdPintar(F,x0,y0,x1,y1){if(x1<=x0||y1<=y0)return;const a=S.rgba,m=F.mask,w=F.w;
+  for(let y=y0;y<y1;y++){let i=y*w+x0;for(let x=x0;x<x1;x++,i++)a[i*4+3]=m[i]?255:0;}
+  F.cx.putImageData(F.id,0,0,x0,y0,x1-x0,y1-y0);}
+function fdCalcular(F,dist){const br=parseInt(document.getElementById('blurS').value)||0,N=F.w*F.h;
+  if(dist||!F.dist)fdDistancias(F);
+  F.bR=br;F.distB=fdBlur(F.dist,F.w,F.h,br,F.distB||new Uint8Array(N));
+  F.mxH=fdMitad(F.distB,F.w,F.h,F.rho,F.mxH||new Uint8Array(N));
+  F.tAuto=fdTolCalc(F);if(!F.tolMano)F.tol=F.tAuto;
+  fdMascara(F);fdPintar(F,0,0,F.w,F.h);}
+async function fdRecalcular(F,dist){const big=F.w*F.h>2e6;if(big){showProc(tr('Separando el fondo…'));await delay(30);}
+  try{fdCalcular(F,dist);}catch(e){console.error(e);setMsg(tr('⚠ No se pudo separar el fondo — probá con el método por brillo.'));}
+  finally{if(big)hideProc();}fdUI();render();}
+/* Si ya había tiestos medidos, sus contornos quedaron con el fondo viejo: se avisa en vez de
+   volver a detectar solo, porque detectar de nuevo pisa las cotas movidas a mano. */
+function fdAviso(t){if(!t&&!S.sherds.length)return;setMsg((t?tr(t)+' ':'')+(S.sherds.length?tr('El fondo cambió: apretá Detectar para volver a medir.'):''));}
+function fdActivo(){return !!(S.fondo&&document.getElementById('bgMode').value==='color');}
+/* Arma el fondo de la imagen que está cargada. `prev` trae los colores sumados, los trazos y
+   la tolerancia de antes cuando la imagen cambió por un recorte o al restaurar el original. */
+async function fondoPreparar(prev,msg){
+  if(!S.img||document.getElementById('bgMode').value!=='color'){S.fondo=null;fdUI();render();return;}
+  const w=pc.width,h=pc.height;showProc(tr('Separando el fondo…'));await delay(30);
+  try{const aj=fdAjuste(),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const F={w,h,coef:aj.coef,rgb:aj.rgb,t0:aj.t0,rho:Math.max(3,Math.round(Math.min(w,h)/400)),
+      muestras:prev?prev.muestras:[],trazos:prev?prev.trazos:[],tolMano:prev?prev.tolMano:false,tol:prev?prev.tol:10,
+      goma:new Uint8Array(w*h),cv,cx:cv.getContext('2d'),id:new ImageData(S.rgba,w,h)};
+    S.fondo=F;if(F.trazos.length)fdGomaRehacer(F);fdCalcular(F,true);ndot('sF','d');if(msg)setMsg(tr(msg));}
+  catch(e){console.error(e);S.fondo=null;setMsg(tr('⚠ No se pudo separar el fondo — probá con el método por brillo.'));}
+  finally{hideProc();}fdUI();render();}
+function fondoModo(v){const c=v==='color';document.getElementById('fdColor').classList.toggle('hidden',!c);document.getElementById('fdBrillo').classList.toggle('hidden',c);
+  if(!c&&(S.tool==='gotas'||S.tool==='goma'))setTool('pan');
+  if(c&&S.img&&!S.fondo)fondoPreparar(null,'Fondo separado por color: lo que se ve a cuadritos es fondo.');else{fdUI();render();}}
+function fondoVer(v){S.fdVer=v;render();}
+function fdBlurCambio(){if(fdActivo())fdRecalcular(S.fondo,false).then(()=>fdAviso(''));}
+function fdCierreCambio(){const F=S.fondo;if(!fdActivo())return;fdMascara(F);fdPintar(F,0,0,F.w,F.h);render();fdAviso('');}
+function fdNum(v){return String(Math.round(v*100)/100);}
+function onTol(v){document.getElementById('tolV').textContent=fdNum(+v);const F=S.fondo;if(!F)return;F.tol=+v;F.tolMano=true;
+  clearTimeout(S.fdTT);S.fdTT=setTimeout(()=>{fdMascara(F);fdPintar(F,0,0,F.w,F.h);fdUI();render();fdAviso('');},0);}
+function fdTolAuto(){const F=S.fondo;if(!F)return;F.tolMano=false;F.tol=F.tAuto;fdMascara(F);fdPintar(F,0,0,F.w,F.h);fdUI();render();fdAviso('');}
+/* Cuentagotas: el color promedio de un cuadradito de 5×5 alrededor del clic. */
+async function fdMuestra(ix,iy){const F=S.fondo;if(!F)return;const w=F.w,h=F.h,x=Math.floor(ix),y=Math.floor(iy);if(x<0||y<0||x>=w||y>=h)return;
+  const d=S.rgba;let L=0,a=0,b=0,R=0,G=0,B=0,n=0;
+  for(let yy=Math.max(0,y-2);yy<=Math.min(h-1,y+2);yy++)for(let xx=Math.max(0,x-2);xx<=Math.min(w-1,x+2);xx++){const i=(yy*w+xx)*4,l=fdLab(d[i],d[i+1],d[i+2]);L+=l[0];a+=l[1];b+=l[2];R+=d[i];G+=d[i+1];B+=d[i+2];n++;}
+  const o={L:L/n,a:a/n,b:b/n,rgb:[R/n,G/n,B/n].map(Math.round)};F.muestras.push(o);S.fdHist.push({t:'muestra',o});
+  await fdRecalcular(F,true);fdAviso('Color de fondo sumado, con sus sombras y medios tonos. Si se llevó parte de un tiesto, Ctrl+Z.');}
+async function fdQuitarMuestra(k){const F=S.fondo;if(!F)return;const o=F.muestras.splice(k,1)[0];S.fdHist=S.fdHist.filter(e=>e.o!==o);await fdRecalcular(F,true);fdAviso('Color quitado.');}
+/* Gomita. El trazo se guarda en píxeles de imagen; el tamaño se elige en píxeles de
+   pantalla, así lo que tapa el círculo es lo que se borra, con cualquier zoom. */
+function fdSello(F,x,y,r,m,box){const w=F.w,h=F.h,x0=Math.max(0,Math.floor(x-r)),x1=Math.min(w-1,Math.ceil(x+r)),y0=Math.max(0,Math.floor(y-r)),y1=Math.min(h-1,Math.ceil(y+r)),r2=r*r,g=F.goma,mk=F.mask;
+  if(x1<x0||y1<y0)return;
+  for(let yy=y0;yy<=y1;yy++){const dy=(yy+0.5-y)*(yy+0.5-y);for(let xx=x0;xx<=x1;xx++){const dx=xx+0.5-x;if(dx*dx+dy<=r2){const i=yy*w+xx;g[i]=m;if(mk)mk[i]=m===2?1:0;}}}
+  if(box){if(x0<box.x0)box.x0=x0;if(y0<box.y0)box.y0=y0;if(x1+1>box.x1)box.x1=x1+1;if(y1+1>box.y1)box.y1=y1+1;}}
+function fdSegmento(F,p,q,r,m,box){const n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/Math.max(0.5,r/3)));for(let k=1;k<=n;k++){const t=k/n;fdSello(F,p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,r,m,box);}}
+function fdTrazar(F,tz,box){fdSello(F,tz.pts[0][0],tz.pts[0][1],tz.r,tz.m,box);for(let k=1;k<tz.pts.length;k++)fdSegmento(F,tz.pts[k-1],tz.pts[k],tz.r,tz.m,box);}
+function fdGomaRehacer(F){F.goma.fill(0);F.trazos.forEach(tz=>fdTrazar(F,tz,null));}
+function fdCaja(){return{x0:1e9,y0:1e9,x1:-1,y1:-1};}
+function fdTrazoIni(ix,iy,shift){const F=S.fondo;if(!F)return;const m=shift?3-S.gModo:S.gModo;
+  const tz={m,r:Math.max(0.75,S.gTam/2/S.sc),pts:[[ix,iy]]},box=fdCaja();S.gDrag=tz;fdSello(F,ix,iy,tz.r,m,box);fdPintar(F,box.x0,box.y0,box.x1,box.y1);render();}
+function fdTrazoMueve(ix,iy){const tz=S.gDrag,F=S.fondo;if(!tz||!F)return;const p=tz.pts[tz.pts.length-1];if(Math.hypot(ix-p[0],iy-p[1])<tz.r/4)return;
+  tz.pts.push([ix,iy]);const box=fdCaja();fdSegmento(F,p,[ix,iy],tz.r,tz.m,box);fdPintar(F,box.x0,box.y0,box.x1,box.y1);}
+/* Al soltar se rehace la máscara entera: durante el trazo solo se tocó lo pintado, pero
+   borrar puede abrir un agujero que el relleno ya no tiene que tapar. */
+function fdTrazoFin(){const tz=S.gDrag;if(!tz)return;S.gDrag=null;const F=S.fondo;if(!F)return;F.trazos.push(tz);S.fdHist.push({t:'trazo',o:tz});
+  fdMascara(F);fdPintar(F,0,0,F.w,F.h);fdUI();render();fdAviso('');}
+async function fdDeshacer(){const F=S.fondo,e=S.fdHist.pop();if(!F||!e){setMsg(tr('Nada para deshacer.'));return;}
+  if(e.t==='muestra'){const k=F.muestras.indexOf(e.o);if(k>=0)F.muestras.splice(k,1);await fdRecalcular(F,true);}
+  else{const k=F.trazos.indexOf(e.o);if(k>=0)F.trazos.splice(k,1);fdGomaRehacer(F);fdMascara(F);fdPintar(F,0,0,F.w,F.h);fdUI();render();}
+  fdAviso('Deshecho.');}
+async function fdReset(){const F=S.fondo;if(!F)return;F.muestras=[];F.trazos=[];F.tolMano=false;S.fdHist=[];F.goma.fill(0);await fdRecalcular(F,true);
+  fdAviso('Fondo automático otra vez: se quitaron los colores sumados y los retoques de la gomita.');}
+function setGoma(m){S.gModo=m;document.getElementById('gBorrar').classList.toggle('on',m===1);document.getElementById('gDevolver').classList.toggle('on',m===2);if(S.tool==='goma')setTool('goma');}
+function setGomaTam(v){S.gTam=Math.max(6,Math.min(160,Math.round(v)));document.getElementById('gTam').value=S.gTam;render();}
+function fdUI(){const F=S.fondo,on=fdActivo();
+  ['tolS','btnGotas','btnGoma','tbGotas','tbGoma'].forEach(id=>document.getElementById(id).disabled=!on);
+  document.getElementById('btnFdUndo').disabled=!(on&&S.fdHist.length);
+  document.getElementById('btnFdReset').disabled=!(on&&(F.muestras.length||F.trazos.length||F.tolMano));
+  const sw=document.getElementById('fdSw'),ch=document.getElementById('tChip'),inf=document.getElementById('fdInfo');
+  if(!on){sw.innerHTML='';ch.classList.add('hidden');inf.textContent='';return;}
+  const col=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+  sw.innerHTML=`<span class="auto" style="background:${col(F.rgb)}" title="${esc(tr('Fondo reconocido automáticamente'))}"></span>`+
+    F.muestras.map((m,k)=>`<span style="background:${col(m.rgb)}" title="${esc(tr('Color sumado con el cuentagotas — la × lo quita'))}"><button onclick="fdQuitarMuestra(${k})">×</button></span>`).join('');
+  document.getElementById('tolS').value=F.tol;document.getElementById('tolV').textContent=fdNum(F.tol);
+  document.getElementById('tolAutoV').textContent=fdNum(F.tAuto);ch.classList.toggle('hidden',!F.tolMano||F.tol===F.tAuto);
+  inf.textContent=`${tr('Tolerancia')} ${fdNum(F.tol)} · ${tr(F.tolMano?'a mano':'automática')}`+(F.muestras.length?` · ${F.muestras.length} ${tr('color(es) sumado(s)')}`:'')+(F.trazos.length?` · ${F.trazos.length} ${tr('retoque(s) con la gomita')}`:'');}
+let FD_PAT=null;
+function fdPatron(){if(FD_PAT)return FD_PAT;const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.fillStyle='#15263a';x.fillRect(0,0,16,16);x.fillStyle='#21374c';x.fillRect(0,0,8,8);x.fillRect(8,8,8,8);FD_PAT=ctx.createPattern(c,'repeat');return FD_PAT;}
+function drawGomaCursor(){if(S.tool!=='goma'||!S.mIn||!fdActivo())return;const p=i2s(S.mpos.ix,S.mpos.iy),r=S.gTam/2;octx.save();octx.lineWidth=3;octx.strokeStyle='rgba(13,27,42,.7)';octx.beginPath();octx.arc(p.sx,p.sy,r,0,Math.PI*2);octx.stroke();octx.lineWidth=1.3;octx.strokeStyle=S.gModo===2?'#5BBFB0':'#E2EDF5';octx.stroke();octx.restore();}
 function showProc(t){document.getElementById('procOv').classList.remove('hidden');document.getElementById('procTxt').textContent=t;}
 function updProc(t){document.getElementById('procTxt').textContent=t;}
 function hideProc(){document.getElementById('procOv').classList.add('hidden');}
-function preview(){if(!S.pxPerCm)return;const blurR=parseInt(document.getElementById('blurS').value);const closeR=parseInt(document.getElementById('closeS').value);const thr=parseInt(document.getElementById('thrS').value);const bg=document.getElementById('bgMode').value;const w=pc.width,h=pc.height;let gray=S.grayCache;if(blurR>0)gray=boxBlur(gray,w,h,blurR);let bin=binarize(gray,thr,bg);const zm=zonaMask(w,h);if(zm)bin=zonaRecorta(bin,zm);if(closeR>0)bin=morphClose(bin,w,h,closeR);bin=fillHoles(bin,w,h);if(zm)bin=zonaRecorta(bin,zm);render();const pv=octx.createImageData(oc.width,oc.height);for(let sy=0;sy<oc.height;sy++)for(let sx=0;sx<oc.width;sx++){const{ix,iy}=s2i(sx,sy);const fx=Math.round(ix),fy=Math.round(iy);if(fx<0||fy<0||fx>=w||fy>=h)continue;if(bin[fy*w+fx]&&!S.excl.some(z=>fx>=z.x0&&fx<=z.x1&&fy>=z.y0&&fy<=z.y1)){const di=(sy*oc.width+sx)*4;pv.data[di]=91;pv.data[di+1]=191;pv.data[di+2]=176;pv.data[di+3]=85;}}const off=document.createElement('canvas');off.width=oc.width;off.height=oc.height;off.getContext('2d').putImageData(pv,0,0);octx.drawImage(off,0,0);setMsg('Vista previa — verde = foreground detectado.');}
+function preview(){if(!S.pxPerCm)return;if(document.getElementById('bgMode').value==='color'&&!S.fondo){setMsg(tr('⚠ No se pudo separar el fondo — probá con el método por brillo.'));return;}const blurR=parseInt(document.getElementById('blurS').value);const closeR=parseInt(document.getElementById('closeS').value);const thr=parseInt(document.getElementById('thrS').value);const bg=document.getElementById('bgMode').value;const w=pc.width,h=pc.height;let bin=binSeparar(w,h,blurR,thr,bg);const zm=zonaMask(w,h);if(zm)bin=zonaRecorta(bin,zm);if(closeR>0)bin=bg==='color'?cierreSinUnir(bin,w,h,closeR):morphClose(bin,w,h,closeR);if(bg==='color')fdGomaAplica(S.fondo,bin);bin=fillHoles(bin,w,h);if(bg==='color')fdGomaAplica(S.fondo,bin);if(zm)bin=zonaRecorta(bin,zm);render();const pv=octx.createImageData(oc.width,oc.height);for(let sy=0;sy<oc.height;sy++)for(let sx=0;sx<oc.width;sx++){const{ix,iy}=s2i(sx,sy);const fx=Math.round(ix),fy=Math.round(iy);if(fx<0||fy<0||fx>=w||fy>=h)continue;if(bin[fy*w+fx]&&!S.excl.some(z=>fx>=z.x0&&fx<=z.x1&&fy>=z.y0&&fy<=z.y1)){const di=(sy*oc.width+sx)*4;pv.data[di]=91;pv.data[di+1]=191;pv.data[di+2]=176;pv.data[di+3]=85;}}const off=document.createElement('canvas');off.width=oc.width;off.height=oc.height;off.getContext('2d').putImageData(pv,0,0);octx.drawImage(off,0,0);setMsg('Vista previa — verde = foreground detectado.');}
 function handleManClick(ix,iy){if(S.polyClosed)manClear();const pts=S.poly;if(pts.length>2){const s0=i2s(pts[0].ix,pts[0].iy),sc2=i2s(ix,iy);if(Math.hypot(sc2.sx-s0.sx,sc2.sy-s0.sy)<14){closePoly();return;}}pts.push({ix,iy});document.getElementById('btnUndo').disabled=false;document.getElementById('btnClr').disabled=false;document.getElementById('btnClearAll').disabled=false;ndot('sM','on');document.getElementById('manInfo').textContent=`${pts.length} ${tr('vértice(s) — doble-clic o clic en el inicio para cerrar.')}`;render();}
 function closePoly(){const pts=S.poly;if(pts.length<3){setMsg(tr('Necesitás al menos 3 vértices.'));return;}S.polyClosed=true;const m=manMetrics(pts);const rawId=document.getElementById('manId').value.trim();const taken=new Set([...S.sherds,...S.manualSherds].map(s=>s.id));let id=rawId;if(!id){do{id=`M-${String(++S.manSeq).padStart(2,'0')}`;}while(taken.has(id));}S.manualSherds.push({id,_k:++S.seq,polygon:[...pts],type:'manual',...m});S.poly=[];S.polyClosed=false;document.getElementById('manInfo').textContent=`✓ "${id}" ${tr('guardado.')}`;document.getElementById('manId').value='';ndot('sM','d');renderResults();render();enableExport();setDot('D','on',`${S.sherds.length} auto + ${S.manualSherds.length} manual`);setMsg(`${tr('Tiesto manual')} "${id}" ${tr('registrado.')}`+(rawId&&taken.has(rawId)?' '+tr('⚠ Ese código ya estaba en uso — corregilo antes de exportar.'):''));}
 function manUndo(){S.poly.pop();if(!S.poly.length){document.getElementById('btnUndo').disabled=true;document.getElementById('btnClr').disabled=true;}document.getElementById('manInfo').textContent=`${S.poly.length} ${tr('vértice(s).')}`;render();}
 function manClear(){S.poly=[];S.polyClosed=false;document.getElementById('btnUndo').disabled=true;document.getElementById('btnClr').disabled=true;document.getElementById('manInfo').textContent='';render();}
 function manMetrics(pts){const n=pts.length,w=pc.width,h=pc.height;let a=0;for(let i=0;i<n;i++){const j=(i+1)%n;a+=pts[i].ix*pts[j].iy-pts[j].ix*pts[i].iy;}const areaPx=Math.abs(a)/2;let perimPx=0;for(let i=0;i<n;i++){const j=(i+1)%n;perimPx+=Math.hypot(pts[j].ix-pts[i].ix,pts[j].iy-pts[i].iy);}const xs=pts.map(p=>p.ix),ys=pts.map(p=>p.iy);const mnX=Math.min(...xs),mxX=Math.max(...xs),mnY=Math.min(...ys),mxY=Math.max(...ys);const XY=pts.map(p=>[p.ix,p.iy]);const hull=convexHull(XY);const ej=ejeCaja(hull);const cu=ej?cuerdas(densifica(XY,0.5),ej.ux,ej.uy):null;const px={area:areaPx,perim:perimPx,L:cu?cu.L:0,W:cu?cu.W:0};const geo={axL:cu?cu.axL:null,axW:cu?cu.axW:null,box:ej?ej.box:null};return deriveCm({px,geo,bbox:{minX:mnX,maxX:mxX,minY:mnY,maxY:mxY},borderPts:null});}
-function confirmCrop(){const c=S.crop;if(!c.confirmed)return;const x0=Math.max(0,Math.round(Math.min(c.sx,c.ex)));const y0=Math.max(0,Math.round(Math.min(c.sy,c.ey)));const x1=Math.min(S.img.width,Math.round(Math.max(c.sx,c.ex)));const y1=Math.min(S.img.height,Math.round(Math.max(c.sy,c.ey)));const cw=x1-x0,ch=y1-y0;if(cw<10||ch<10){cancelCrop();return;}const tmp=document.createElement('canvas');tmp.width=cw;tmp.height=ch;const tc=tmp.getContext('2d');tc.drawImage(pc,x0,y0,cw,ch,0,0,cw,ch);const newImg=new Image();newImg.onload=()=>{S.img=newImg;pc.width=cw;pc.height=ch;pctx.clearRect(0,0,cw,ch);pctx.drawImage(tmp,0,0);const id=pctx.getImageData(0,0,cw,ch);S.grayCache=computeGray(id);S.rgba=id.data;S.otsuT=otsuCalc(S.grayCache,cw*ch);document.getElementById('otsuV').textContent=S.otsuT;S.sherds=[];S.manualSherds=[];S.manSeq=0;S.poly=[];S.polyClosed=false;S.calPts=S.calPts.map(p=>({ix:p.ix-x0,iy:p.iy-y0}));if(S.calPts.some(p=>p.ix<0||p.iy<0||p.ix>cw||p.iy>ch))S.calPts=[];
+function confirmCrop(){const c=S.crop;if(!c.confirmed)return;const x0=Math.max(0,Math.round(Math.min(c.sx,c.ex)));const y0=Math.max(0,Math.round(Math.min(c.sy,c.ey)));const x1=Math.min(S.img.width,Math.round(Math.max(c.sx,c.ex)));const y1=Math.min(S.img.height,Math.round(Math.max(c.sy,c.ey)));const cw=x1-x0,ch=y1-y0;if(cw<10||ch<10){cancelCrop();return;}const tmp=document.createElement('canvas');tmp.width=cw;tmp.height=ch;const tc=tmp.getContext('2d');tc.drawImage(pc,x0,y0,cw,ch,0,0,cw,ch);const newImg=new Image();newImg.onload=()=>{/* El fondo se vuelve a armar sobre el recorte; los colores sumados, la tolerancia y
+      los trazos de la gomita (corridos) se conservan. */const prevF=S.fondo;S.fondo=null;S.fdHist=[];S.img=newImg;pc.width=cw;pc.height=ch;pctx.clearRect(0,0,cw,ch);pctx.drawImage(tmp,0,0);const id=pctx.getImageData(0,0,cw,ch);S.grayCache=computeGray(id);S.rgba=id.data;S.otsuT=otsuCalc(S.grayCache,cw*ch);document.getElementById('otsuV').textContent=S.otsuT;S.sherds=[];S.manualSherds=[];S.manSeq=0;S.poly=[];S.polyClosed=false;S.calPts=S.calPts.map(p=>({ix:p.ix-x0,iy:p.iy-y0}));if(S.calPts.some(p=>p.ix<0||p.iy<0||p.ix>cw||p.iy>ch))S.calPts=[];
       /* Las zonas se mueven con el recorte y se recortan a él; las que quedan afuera se van. */
       S.excl=S.excl.map(z=>({x0:Math.max(0,z.x0-x0),y0:Math.max(0,z.y0-y0),x1:Math.min(cw,z.x1-x0),y1:Math.min(ch,z.y1-y0)})).filter(z=>z.x1-z.x0>=6&&z.y1-z.y0>=6);exclUI();
       /* Las zonas de búsqueda se corren igual. No hace falta recortarlas al borde nuevo: la
          máscara ya ignora lo que cae fuera de la imagen. `cropOff` guarda cuánto se corrió
          todo, para poder devolverlo a su lugar al restaurar la imagen original. */
-      S.zonas=S.zonas.map(z=>zonaCorre(z,-x0,-y0)).filter(z=>{const b=zonaCaja(z);return b.x1>0&&b.y1>0&&b.x0<cw&&b.y0<ch;});zonaUI();S.cropOff={x:S.cropOff.x+x0,y:S.cropOff.y+y0};S.crop={on:false,sx:0,sy:0,ex:0,ey:0,dragging:false,confirmed:false};document.getElementById('cropBar').classList.remove('v');document.getElementById('btnOrig').classList.remove('hidden');document.getElementById('imgBadge').textContent=`${cw}×${ch}`;renderResults();resizeVP();resetZoom();setDot('D','',tr('Sin detección'));ndot('s3','p');ndot('sM','p');setMsg(`${tr('Recortada a')} ${cw}×${ch}px. ${S.pxPerCm?tr('Calibración conservada.'):tr('Recalibrá la escala.')}`);setTool('pan');render();};newImg.src=tmp.toDataURL();}
+      S.zonas=S.zonas.map(z=>zonaCorre(z,-x0,-y0)).filter(z=>{const b=zonaCaja(z);return b.x1>0&&b.y1>0&&b.x0<cw&&b.y0<ch;});zonaUI();S.cropOff={x:S.cropOff.x+x0,y:S.cropOff.y+y0};S.crop={on:false,sx:0,sy:0,ex:0,ey:0,dragging:false,confirmed:false};document.getElementById('cropBar').classList.remove('v');document.getElementById('btnOrig').classList.remove('hidden');document.getElementById('imgBadge').textContent=`${cw}×${ch}`;renderResults();resizeVP();resetZoom();setDot('D','',tr('Sin detección'));ndot('s3','p');ndot('sM','p');setMsg(`${tr('Recortada a')} ${cw}×${ch}px. ${S.pxPerCm?tr('Calibración conservada.'):tr('Recalibrá la escala.')}`);setTool('pan');render();if(prevF)prevF.trazos=prevF.trazos.map(tz=>({...tz,pts:tz.pts.map(p=>[p[0]-x0,p[1]-y0])}));fondoPreparar(prevF);};newImg.src=tmp.toDataURL();}
 function cancelCrop(){S.crop={on:false,sx:0,sy:0,ex:0,ey:0,dragging:false,confirmed:false};document.getElementById('cropBar').classList.remove('v');render();}
-function restoreOriginal(){if(!S.origImg||S.img===S.origImg)return;const img=S.origImg;S.img=img;pc.width=img.width;pc.height=img.height;pctx.drawImage(img,0,0);const id=pctx.getImageData(0,0,img.width,img.height);S.grayCache=computeGray(id);S.rgba=id.data;S.otsuT=otsuCalc(S.grayCache,img.width*img.height);document.getElementById('otsuV').textContent=S.otsuT;S.sherds=[];S.manualSherds=[];S.manSeq=0;S.poly=[];S.polyClosed=false;S.calPts=[];/* Las zonas vuelven a las coordenadas de la imagen entera. Antes las excluidas quedaban
+function restoreOriginal(){if(!S.origImg||S.img===S.origImg)return;const prevF=S.fondo;S.fondo=null;S.fdHist=[];const img=S.origImg;S.img=img;pc.width=img.width;pc.height=img.height;pctx.drawImage(img,0,0);const id=pctx.getImageData(0,0,img.width,img.height);S.grayCache=computeGray(id);S.rgba=id.data;S.otsuT=otsuCalc(S.grayCache,img.width*img.height);document.getElementById('otsuV').textContent=S.otsuT;S.sherds=[];S.manualSherds=[];S.manSeq=0;S.poly=[];S.polyClosed=false;S.calPts=[];/* Las zonas vuelven a las coordenadas de la imagen entera. Antes las excluidas quedaban
    en las del recorte y terminaban corridas sobre otra parte de la foto. */
-  {const ox=S.cropOff.x,oy=S.cropOff.y;S.zonas=S.zonas.map(z=>zonaCorre(z,ox,oy));S.excl=S.excl.map(z=>({x0:z.x0+ox,y0:z.y0+oy,x1:z.x1+ox,y1:z.y1+oy}));S.cropOff={x:0,y:0};}document.getElementById('imgBadge').textContent=`${img.width}×${img.height}`;document.getElementById('btnOrig').classList.add('hidden');renderResults();resizeVP();resetZoom();setDot('D','',tr('Sin detección'));ndot('s3','p');ndot('sM','p');disableExport();setMsg('Imagen original restaurada.'+(S.pxPerCm?' Calibración conservada.':''));setTool('pan');render();}
+  {const ox=S.cropOff.x,oy=S.cropOff.y;S.zonas=S.zonas.map(z=>zonaCorre(z,ox,oy));S.excl=S.excl.map(z=>({x0:z.x0+ox,y0:z.y0+oy,x1:z.x1+ox,y1:z.y1+oy}));if(prevF)prevF.trazos=prevF.trazos.map(tz=>({...tz,pts:tz.pts.map(p=>[p[0]+ox,p[1]+oy])}));S.cropOff={x:0,y:0};}document.getElementById('imgBadge').textContent=`${img.width}×${img.height}`;document.getElementById('btnOrig').classList.add('hidden');renderResults();resizeVP();resetZoom();setDot('D','',tr('Sin detección'));ndot('s3','p');ndot('sM','p');disableExport();setMsg('Imagen original restaurada.'+(S.pxPerCm?' Calibración conservada.':''));setTool('pan');render();fondoPreparar(prevF);}
 function deleteSherd(k){
   const sh=[...S.sherds,...S.manualSherds].find(s=>s._k===k);
   S.sherds=S.sherds.filter(s=>s._k!==k);
@@ -1735,6 +2149,19 @@ function renderResults(){
   const bax=document.getElementById('tbAx');if(bax)bax.disabled=!n;
   if(!n&&S.tool==='cotas')setTool('pan');
 }
+/* Cómo se separó el fondo, para la hoja de metadatos y el JSON: con el método por color
+   queda la tolerancia usada (y la automática, para comparar), los colores sumados en Lab y
+   cuántos retoques se hicieron con la gomita. */
+function fdMetaFilas(){const m=document.getElementById('bgMode').value,r1=v=>Math.round(v*10)/10;
+  if(m!=='color')return[[tr('Separación del fondo'),tr(m==='dark'?'Por brillo — fondo oscuro':'Por brillo — fondo claro')],[tr('Umbral de binarización'),document.getElementById('thrS').value]];
+  const F=S.fondo;return[[tr('Separación del fondo'),tr('Por color del fondo')],
+    [tr('Tolerancia de color'),F?`${fdNum(F.tol)} (${tr(F.tolMano?'a mano':'automática')}; ${tr('la automática da')} ${fdNum(F.tAuto)})`:'—'],
+    [tr('Colores de fondo sumados'),F&&F.muestras.length?F.muestras.map(q=>`Lab ${r1(q.L)}, ${r1(q.a)}, ${r1(q.b)}`).join(' · '):tr('ninguno')],
+    [tr('Retoques con la gomita'),F?String(F.trazos.length):'0']];}
+function fdMetaJSON(){const m=document.getElementById('bgMode').value,r1=v=>Math.round(v*10)/10;
+  if(m!=='color')return{metodo:'brillo',fondo:m==='dark'?'oscuro':'claro',umbral:+document.getElementById('thrS').value};
+  const F=S.fondo;return{metodo:'color',tolerancia:F?F.tol:null,tolerancia_automatica:F?F.tAuto:null,tolerancia_a_mano:F?F.tolMano:null,
+    colores_sumados_lab:F?F.muestras.map(q=>[r1(q.L),r1(q.a),r1(q.b)]):[],retoques_gomita:F?F.trazos.length:0};}
 function expXLSX(){
   const all=[...S.sherds,...S.manualSherds];if(!all.length)return;
   if(typeof XLSX==='undefined'){setMsg(tr('⚠ SheetJS no disponible (falta xlsx.full.min.js junto al index.html) — exportá CSV o JSON.'));return;}
@@ -1750,7 +2177,7 @@ function expXLSX(){
   XLSX.utils.book_append_sheet(wb,ws,tr('Tiestos'));
   if(!t.cols.length)setMsg(tr('⚠ Ninguna medida tildada — el .xlsx sale solo con el código y el tipo.'));
   const meta=[
-    [tr('Aplicación'),'CeraMetric v1.4'],
+    [tr('Aplicación'),'CeraMetric v1.5'],
     [tr('Fecha'),new Date().toISOString()],
     [tr('Largo y ancho'),tr('Cuerdas del tiesto: el eje es el lado largo del rectángulo mínimo; el largo, la cuerda más larga en esa dirección; el ancho, la cuerda perpendicular por el punto medio del largo. Las cuatro puntas apoyan en el contorno.')],
     [tr('Medidas exportadas'),COLS_DEF.filter(([k])=>S.cols[k]).map(([,t2])=>tr(t2)).join(', ')||tr('ninguna')],
@@ -1761,14 +2188,14 @@ function expXLSX(){
     [tr('Tiestos cortados por el borde de una zona'),all.filter(x=>x.zcorte).map(x=>x.id).join(', ')||tr('ninguno')],
     [tr('Imagen (px)'),S.img?`${S.img.width}×${S.img.height}`:'—'],
     ['px / cm',S.pxPerCm?r2(S.pxPerCm):'—'],
-    [tr('Umbral de binarización'),document.getElementById('thrS').value],
+    ...fdMetaFilas(),
     [tr('Desenfoque gaussiano'),document.getElementById('blurS').value],
     [tr('Cierre morfológico (px)'),document.getElementById('closeS').value],
     [tr('Área mínima (cm²)'),document.getElementById('minArea').value]
   ];
   const wsm=XLSX.utils.aoa_to_sheet(meta);wsm['!cols']=[{wch:22},{wch:30}];
   XLSX.utils.book_append_sheet(wb,wsm,tr('Metadatos'));
-  XLSX.writeFile(wb,'cerametric_v14.xlsx');
+  XLSX.writeFile(wb,'cerametric_v15.xlsx');
 }
 /* Entrecomillado RFC 4180: un código de registro con coma, comillas o punto y coma
    corría las columnas al abrir el CSV (v1.1). Los campos de texto que empiezan con
@@ -1780,12 +2207,12 @@ function expCSV(){const all=[...S.sherds,...S.manualSherds];if(!all.length)retur
   const t=tablaExp(all,{cod:'Código',tipo:'Tipo',mano:'Editado_a_mano',area:'Area_cm2',perim:'Perimetro_cm',largo:'Largo_cm',ancho:'Ancho_cm',lcalc:'Largo_calculado_cm',acalc:'Ancho_calculado_cm'});
   if(!t.cols.length)setMsg(tr('⚠ Ninguna medida tildada — el CSV sale solo con el código y el tipo.'));
   const rows=[csvRow(t.head),...t.rows.map(csvRow)];
-  dl('cerametric_v14.csv','\uFEFF'+rows.join('\r\n'),'text/csv');}
+  dl('cerametric_v15.csv','\uFEFF'+rows.join('\r\n'),'text/csv');}
 /* El JSON no es una tabla, así que no necesita celdas vacías: cada tiesto trae solo las
    medidas que pidió, y `medidas_propias` deja constancia de los que no siguen la general. */
 function expJSON(){const all=[...S.sherds,...S.manualSherds];if(!all.length)return;
   const lst=o=>COLS_DEF.filter(([k])=>o[k]).map(([k])=>k);
-  const out={aplicacion:'CeraMetric v1.4',fecha:new Date().toISOString(),imagen_px:S.img?`${S.img.width}×${S.img.height}`:null,px_por_cm:S.pxPerCm?r2(S.pxPerCm):null,
+  const out={aplicacion:'CeraMetric v1.5',fecha:new Date().toISOString(),imagen_px:S.img?`${S.img.width}×${S.img.height}`:null,px_por_cm:S.pxPerCm?r2(S.pxPerCm):null,separacion_fondo:fdMetaJSON(),
     largo_y_ancho:'cuerdas del tiesto sobre el eje del rectángulo mínimo; el ancho, por el punto medio del largo',
     medidas_exportadas:lst(S.cols),
     zonas_excluidas_px:S.excl.map(z=>({x0:r2(z.x0),y0:r2(z.y0),x1:r2(z.x1),y1:r2(z.y1)})),
@@ -1799,12 +2226,12 @@ function expJSON(){const all=[...S.sherds,...S.manualSherds];if(!all.length)retu
       if(s.cols)o.medidas_propias=lst(s.cols);
       if(s.zcorte)o.cortado_por_zona=true;
       return o;})};
-  dl('cerametric_v14.json',JSON.stringify(out,null,2),'application/json');}
+  dl('cerametric_v15.json',JSON.stringify(out,null,2),'application/json');}
 function expImg(){if(!S.img)return;S.expImg=true;const sv={tx:S.tx,ty:S.ty,sc:S.sc,w:oc.width,h:oc.height};oc.width=S.img.width;oc.height=S.img.height;S.tx=0;S.ty=0;S.sc=1;octx.clearRect(0,0,oc.width,oc.height);drawSherds();drawManualSherds();drawAxes();drawCal();const exp=document.createElement('canvas');exp.width=S.img.width;exp.height=S.img.height;const ec=exp.getContext('2d');ec.drawImage(S.img,0,0);ec.drawImage(oc,0,0);oc.width=sv.w;oc.height=sv.h;S.tx=sv.tx;S.ty=sv.ty;S.sc=sv.sc;S.expImg=false;render();exp.toBlob(b=>{const a=document.createElement('a');const u=URL.createObjectURL(b);a.href=u;a.download='cerametric_anotado.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);});}
 function dl(fn,c,t){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([c],{type:t}));a.href=u;a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);}
-function enableBaseUI(){['tbZI','tbZO','tbFit','tbPan','tbCal','tbCrop','tbExcl','btnExcl','tbZona','btnZona'].forEach(id=>document.getElementById(id).disabled=false);}
-function enableStep3(){['thrS','blurS','closeS','bgMode','minArea','btnPrev','btnDet'].forEach(id=>document.getElementById(id).disabled=false);}
-function disableStep3(){['thrS','blurS','closeS','bgMode','minArea','btnPrev','btnDet'].forEach(id=>document.getElementById(id).disabled=true);}
+function enableBaseUI(){['tbZI','tbZO','tbFit','tbPan','tbCal','tbCrop','tbExcl','btnExcl','tbZona','btnZona','bgMode','thrS'].forEach(id=>document.getElementById(id).disabled=false);}
+function enableStep3(){['blurS','closeS','minArea','btnPrev','btnDet'].forEach(id=>document.getElementById(id).disabled=false);}
+function disableStep3(){['blurS','closeS','minArea','btnPrev','btnDet'].forEach(id=>document.getElementById(id).disabled=true);}
 function enableExport(){['bCSV','bJSON','bXLSX','bImg'].forEach(id=>document.getElementById(id).disabled=false);}
 function disableExport(){['bCSV','bJSON','bXLSX','bImg'].forEach(id=>document.getElementById(id).disabled=true);}
 function setDot(w,cls,txt){document.getElementById('d'+w).className='sd'+(cls==='on'?' on':'');document.getElementById('s'+w).textContent=txt;}

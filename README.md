@@ -2,7 +2,7 @@
 
 **Análisis morfométrico de tiestos cerámicos desde fotografías, en el navegador.**
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.4-2C5F6F)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5-2C5F6F)](CHANGELOG.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22312909.svg)](https://doi.org/10.5281/zenodo.22312909)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-5BBFB0)](LICENSE)
 [![Sin instalación](https://img.shields.io/badge/sin%20instalaci%C3%B3n-100%25%20navegador-8A9BA8)](#uso)
@@ -21,6 +21,8 @@ Dr. Emilio A. Villafañez · Escuela de Arqueología · Universidad Nacional de 
 ## ¿Qué es CeraMetric?
 
 CeraMetric mide fragmentos cerámicos a partir de una fotografía con escala gráfica. Calibrás la escala con dos clics, la aplicación detecta los tiestos y devuelve **área, perímetro, largo y ancho**, listos para exportar a Excel, CSV o JSON. El largo y el ancho son **cuerdas de la propia pieza**: el eje sale del lado largo de la caja rectangular más chica que la contiene —así que no importa cómo esté girada en la foto—, el largo es la cuerda más larga en esa dirección y el ancho, la perpendicular por su punto medio, con las cuatro puntas apoyadas en el contorno. La interfaz está en español e inglés.
+
+No hace falta preparar la foto con otro programa: se carga tal como salió de la cámara, con los tiestos sobre una tela o cartulina lisa, y CeraMetric **separa el fondo solo, por su color**. Lo que quede mal se arregla con un cuentagotas y una gomita.
 
 Está pensada para reemplazar la medición manual con regla y calibre en el análisis de lotes cerámicos: en una sola foto se pueden medir decenas de tiestos con criterios uniformes y reproducibles.
 
@@ -45,6 +47,17 @@ Está pensada para reemplazar la medición manual con regla y calibre en el aná
 JPG o PNG con una escala gráfica visible. Los tiestos detectados se identifican como `T-01`, `T-02`… en orden de lectura; el lote se identifica por el nombre con que guardes la exportación.
 
 Si la foto tiene mucho margen sobrante, usá la herramienta **Recortar** (`R`), arrastrá el área y `Enter`. La calibración se conserva al recortar.
+
+**Quitar el fondo (tarjeta F).** Apenas se carga la foto, la aplicación reconoce el color del fondo y lo saca: lo que se ve **a cuadritos** es fondo, y lo que conserva su color es lo que se va a medir. Lo que se ve es exactamente lo que mide la detección. No hay que sacarle el fondo antes con otro programa —y conviene no hacerlo: una IA que «limpia» la foto la redibuja y puede cambiar la escala—.
+
+Si algo quedó mal:
+
+- **Cuentagotas** (`F`): clic sobre un pedazo de fondo que quedó, o sobre la sombra pegada a un tiesto. Ese color —y todos los tonos entre él y el fondo, que es la penumbra— pasa a ser fondo. Cada color sumado aparece como una muestra con su **×** para quitarlo.
+- **Gomita** (`G`): arrastrá para **borrar** lo que sobra o **devolver** lo que faltó; `Mayús` invierte el modo mientras arrastrás y `[` `]` cambian el tamaño. La gomita manda sobre todo lo demás.
+- **Tolerancia**: cuánto tiene que apartarse un píxel del color del fondo para contar como tiesto. Arranca en un valor **automático**; si la movés, al lado aparece la automática con un botón **Aplicar** para volver.
+- `Ctrl+Z` deshace colores y trazos de a uno; **Volver al automático** borra todo. La casilla **Ver la imagen sin fondo** alterna con la foto original.
+
+El selector **Separar el fondo por** ofrece también el método de antes, **por brillo** (fondo claro u oscuro, con umbral y sugerencia de Otsu), que da los mismos números que v1.4. Sirve para un fondo que no es liso pero sí mucho más claro u oscuro que las piezas. El cuentagotas y la gomita son del método por color.
 
 ### 2 · Marcar y calibrar la escala
 
@@ -74,13 +87,13 @@ Es lo contrario de *Marcar la escala*: aquella dice qué ignorar, esta dice dón
 
 | Parámetro | Para qué sirve |
 |---|---|
-| **Desenfoque gaussiano** | Suaviza el ruido de la foto antes de umbralizar. Subilo si el fondo tiene textura o grano. |
-| **Cierre morfológico** | Cierra huecos y grietas finas del contorno. Subilo si un tiesto sale partido en dos. |
-| **Umbral de binarización** | Separa tiesto de fondo. Usá **Aplicar** en la sugerencia de Otsu como punto de partida. |
-| **Tipo de fondo** | Claro (blanco/beige) u oscuro, según la tela o cartulina que usaste. |
+| **Desenfoque gaussiano** | Suaviza el ruido de la foto antes de separar el fondo. Subilo si el fondo tiene textura o grano. |
+| **Cierre morfológico** | Cierra huecos y grietas finas del contorno. Subilo si un tiesto sale partido en dos. Con el fondo por color nunca une dos piezas distintas. |
 | **Área mínima (cm²)** | Descarta manchas chicas: sombras, motas, ruido. |
 
-Apretá **Prevista** antes de detectar: pinta en verde lo que la app considera tiesto. Ajustá hasta que cada pieza quede sólida y separada de las vecinas.
+Cómo se separa el tiesto del fondo (por color o por brillo, la tolerancia o el umbral) se elige en la tarjeta **F** — ver [Cargar la imagen](#1--cargar-la-imagen).
+
+Apretá **Prevista** antes de detectar: pinta en verde lo que la app considera tiesto. Con el fondo por color la vista a cuadritos ya lo muestra. Ajustá hasta que cada pieza quede sólida y separada de las vecinas.
 
 **Selección manual.** Herramienta **Lápiz** (`M`): un clic por vértice, doble clic (o clic sobre el primer punto) para cerrar el polígono. Útil para tiestos que se tocan entre sí, superficies con reflejo o piezas sobre fondo complicado.
 
@@ -134,6 +147,9 @@ El botón **ES · EN** del encabezado cambia toda la interfaz —paneles, ayudas
 | `Z` | Zona de búsqueda; apretada de nuevo cambia la forma |
 | `R` | Recortar |
 | `E` | Mover las cotas a mano |
+| `F` | Cuentagotas: sumar un color de fondo |
+| `G` | Gomita; con `Mayús` invierte borrar/devolver, `[` `]` cambian el tamaño |
+| `Ctrl+Z` | Deshacer el último color o trazo de la gomita (o el último punto de la selección manual) |
 | `+` / `-` | Zoom |
 | `Ctrl` | Línea horizontal/vertical al calibrar · círculo al marcar un óvalo · pegar la cota al contorno |
 | `Enter` | Confirmar recorte |
@@ -179,7 +195,7 @@ Casi todos los problemas de medición vienen de la foto, no del software:
 - **Parte más larga hacia arriba.** Apoyá cada tiesto con su dimensión mayor en vertical. No es obligatorio —el eje lo busca la aplicación a partir de la pieza, no de la foto, así que un tiesto torcido se mide igual—, pero con el lote entero orientado del mismo modo las cotas salen parejas y la lámina se lee de un vistazo.
 - **Cámara perpendicular** al plano de los tiestos. Una foto en ángulo introduce error de perspectiva que la aplicación no corrige.
 - **Escala gráfica en el mismo plano focal** que los tiestos, no debajo ni sobre un apoyo más alto.
-- **Fondo neutro y contrastante**: cartulina blanca para cerámicas oscuras, negra para las claras.
+- **Fondo liso y de un solo color**, que contraste con la cerámica: una tela o cartulina sin estampado. El color se reconoce solo; una luz algo despareja no molesta, pero un fondo con pliegues marcados o de dos colores sí.
 - **Iluminación difusa y pareja**, sin sombras duras ni reflejos especulares sobre engobes o vidriados.
 - **Tiestos separados** entre sí: si se tocan, la detección automática los une en una sola pieza (o usá selección manual).
 - Una escala larga se calibra con menos error relativo que una corta.
@@ -188,7 +204,9 @@ Casi todos los problemas de medición vienen de la foto, no del software:
 
 - Mide **proyecciones en 2D**: no calcula espesor, curvatura ni volumen.
 - **No corrige la perspectiva.** La precisión depende de que la cámara esté perpendicular.
-- La detección automática **no separa tiestos en contacto**; para esos casos está la selección manual.
+- La detección automática **no separa tiestos en contacto**; para esos casos está la selección manual. Con el fondo por color se separan los que apenas se tocan en una punta.
+- El fondo por color **no distingue un tiesto del mismo color que el fondo**, ni una sombra gris de un tiesto gris sobre fondo blanco. Ahí sirve la gomita, o el método por brillo.
+- Si cambiás el fondo con tiestos ya medidos, sus contornos son los viejos hasta que vuelvas a apretar **Detectar**.
 - En **v1.3** la detección automática podía dar un **ancho casi nulo** (0.02 a 0.05 cm) en cerca de 1 de cada 100 tiestos; está corregido en v1.3.1. Si exportaste lotes con v1.3, revisá esa columna y volvé a medir las fotos donde aparezca — ver [CHANGELOG.md](CHANGELOG.md).
 - El **largo** y el **ancho** medidos con **v1.2 o antes no son comparables** con los de v1.3 — el detalle está en el [CHANGELOG](CHANGELOG.md). El área y el perímetro sí siguen siendo comparables.
 - Los datos medidos con **v1.0 no son comparables** con los de v1.1 en adelante — ver [CHANGELOG.md](CHANGELOG.md). Si usaste v1.1 y corregiste la **medida real** de la escala *después* de medir, ese lote hay que volver a exportarlo con v1.2: había un error de redondeo que cuantizaba las métricas.
@@ -230,7 +248,7 @@ SheetJS se distribuye bajo su propia licencia; ver [THIRD-PARTY.md](THIRD-PARTY.
 
 ## English summary
 
-**CeraMetric** is an offline-capable, browser-based tool for the morphometric analysis of ceramic sherds. From a single photograph containing a graphic scale, it measures area, perimeter (Moore-neighbourhood contour tracing with the three-parameter Vossepoel-Smeulders correction), length and width. Length and width are chords of the sherd itself: the axis is the long side of the minimum-area bounding rectangle, so it is orientation-independent; length is the longest chord parallel to that axis, and width the perpendicular chord through the midpoint of the length. Both endpoints of each dimension rest on the outline. Sherds can be segmented automatically (Gaussian blur, morphological closing, hole filling, Otsu-assisted thresholding) or outlined by hand; detection can be confined to search areas drawn as a rectangle, an oval or a freehand outline, so that shadows and clutter outside them are ignored. Measurement axes are drawn over each sherd as dimension lines — amber for length, blue for width — so it is always clear which segment each figure comes from. Length and width measured with v1.2 or earlier are not comparable with v1.3; area and perimeter are unchanged. Which measurements reach the export is chosen for the whole batch and, if needed, sherd by sherd. The interface is bilingual (Spanish / English). Results export to XLSX, CSV, JSON and as an annotated image.
+**CeraMetric** is an offline-capable, browser-based tool for the morphometric analysis of ceramic sherds. From a single photograph containing a graphic scale, it measures area, perimeter (Moore-neighbourhood contour tracing with the three-parameter Vossepoel-Smeulders correction), length and width. Length and width are chords of the sherd itself: the axis is the long side of the minimum-area bounding rectangle, so it is orientation-independent; length is the longest chord parallel to that axis, and width the perpendicular chord through the midpoint of the length. Both endpoints of each dimension rest on the outline. No background removal is needed beforehand: the photo is loaded as taken, and the background is separated by colour (CIELab distance to a fitted background surface, with an automatic tolerance at the histogram valley), with an eyedropper to add background colours such as attached shadows and an eraser for touch-ups; the previous brightness threshold (Otsu-assisted) remains available. Sherds can be segmented automatically (Gaussian blur, morphological closing that never merges separate pieces, hole filling) or outlined by hand; detection can be confined to search areas drawn as a rectangle, an oval or a freehand outline, so that shadows and clutter outside them are ignored. Measurement axes are drawn over each sherd as dimension lines — amber for length, blue for width — so it is always clear which segment each figure comes from. Length and width measured with v1.2 or earlier are not comparable with v1.3; area and perimeter are unchanged. Which measurements reach the export is chosen for the whole batch and, if needed, sherd by sherd. The interface is bilingual (Spanish / English). Results export to XLSX, CSV, JSON and as an annotated image.
 
 No installation, no server, no data upload — all processing happens in the browser. **[Launch the app](https://emilios81.github.io/cerametric/)** or download the repository and open `index.html` locally (keep `xlsx.full.min.js` in the same folder).
 
